@@ -1,0 +1,21 @@
+# RepReceipts
+
+> RepReceipts is a free, nonpartisan, open-source Android app. Users vote blind on real bills in Congress, then see how their own U.S. Representative and Senators actually voted. Votes stay on the device, there are no ads, and no account is needed. It is made by BY5 and is not affiliated with any government agency or political party.
+
+## About the app
+
+- Users find their district by ZIP code, address or optional approximate location, then vote Yea, Nay or Skip on real roll-call bills with sponsors, parties and representatives' votes hidden.
+- After voting, users see where their choices match their Representative's and Senators' recorded votes, bill by bill.
+- Vote data comes from official public records: clerk.house.gov, senate.gov and congress.gov. District lookup uses the U.S. Census Bureau.
+- Platform: Android only for now. Google Play listing coming soon; today the app is downloaded from GitHub.
+
+## Links
+
+- [Web page](https://by5.app/repreceipts): overview, privacy summary and FAQ
+- [Source code](https://github.com/wheelereli94-blip/rep-receipts): open-source repository (MIT License)
+- [Download](https://github.com/wheelereli94-blip/rep-receipts/releases): Android builds on GitHub Releases
+- [Privacy policy](https://github.com/wheelereli94-blip/rep-receipts/blob/main/PRIVACY_POLICY.md): what stays on the device and what is collected
+
+## Made by BY5
+
+- [BY5](https://by5.app): a free business-management app for service businesses. RepReceipts is one of BY5's free apps.

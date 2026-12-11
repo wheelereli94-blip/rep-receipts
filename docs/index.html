@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RepReceipts: See How Your Congress Members Really Vote</title>
+<meta name="description" content="Vote blind on real bills in Congress, then see how your U.S. Representative and Senators voted. Free, nonpartisan Android app. No ads, no account.">
+<!-- Canonical URL: update this (and og:url, sitemap.xml, robots.txt, JSON-LD url) if the page is hosted somewhere other than by5.app/repreceipts -->
+<link rel="canonical" href="https://by5.app/repreceipts">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#F7F4EE">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RepReceipts by BY5">
+<meta property="og:title" content="RepReceipts: See How Your Congress Members Really Vote">
+<meta property="og:description" content="Vote blind on real bills, then compare with how your Representative and Senators voted. Free, nonpartisan, no ads. Your votes stay on your phone.">
+<meta property="og:url" content="https://by5.app/repreceipts">
+<meta property="og:image" content="https://by5.app/repreceipts/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RepReceipts. Skip the speeches. Check the receipts. Free, no ads, votes stay on your phone. By BY5.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RepReceipts: See How Your Congress Members Really Vote">
+<meta name="twitter:description" content="Vote blind on real bills, then compare with how your Representative and Senators voted. Free, nonpartisan, no ads.">
+<meta name="twitter:image" content="https://by5.app/repreceipts/og-image.png">
+<meta name="twitter:image:alt" content="RepReceipts. Skip the speeches. Check the receipts. By BY5.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "RepReceipts",
+  "description": "A free, nonpartisan Android app. Vote blind on real bills in Congress, then see how your own U.S. Representative and Senators actually voted. Your votes stay on your device.",
+  "url": "https://by5.app/repreceipts",
+  "image": "https://by5.app/repreceipts/og-image.png",
+  "operatingSystem": "Android",
+  "applicationCategory": "EducationalApplication",
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/wheelereli94-blip/rep-receipts",
+  "downloadUrl": "https://github.com/wheelereli94-blip/rep-receipts/releases",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "BY5",
+    "url": "https://by5.app"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is RepReceipts free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. RepReceipts is free, has no ads and needs no account to vote. The source code is open under the MIT License."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does RepReceipts track how I vote?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Your blind votes are stored only on your phone and are never uploaded. You can clear them at any time in Privacy & Safety. The app has optional anonymous usage analytics, such as which screens are opened, that never include how you vote, your address or your GPS location, and you can turn them off in one tap."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is RepReceipts partisan?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. RepReceipts is nonpartisan. While you vote, sponsors, parties and how your representatives voted stay hidden, and each bill shows arguments for and against. It is not affiliated with any party or any government agency."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where does the voting data come from?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Roll-call votes come from official public records: the Clerk of the U.S. House (clerk.house.gov), the U.S. Senate (senate.gov) and Congress.gov. District lookup uses the U.S. Census Bureau."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is BY5?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "BY5 is a free business-management app for service businesses. RepReceipts is one of the free apps made by BY5. Learn more at https://by5.app."
+      }
+    }
+  ]
+}
+</script>
+<style>
+:root{--bg:#F7F4EE;--card:#FFFFFF;--ink:#1B1B1A;--muted:#4A4843;--rule:#DDD7CC;--accent:#1E6B4B;--accent-ink:#FFFFFF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--accent);text-underline-offset:2px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:#fff;padding:.5rem 1rem}
+.skip:focus{left:0}
+header.site{padding:1rem 0;border-bottom:1px solid var(--rule)}
+header.site .wrap{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.brand{font:700 1.15rem/1 Georgia,"Times New Roman",serif;color:var(--ink);text-decoration:none}
+.by{font-size:.9rem;color:var(--muted)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .6rem}
+h1{font-size:clamp(2rem,7vw,3.1rem);letter-spacing:-.01em}
+h2{font-size:1.6rem;margin-top:.2rem}
+h3{font-size:1.15rem}
+.hero{padding:2.5rem 0 2rem}
+.lede{font-size:1.15rem;color:var(--muted);margin:0 0 1.5rem}
+.tags{list-style:none;padding:0;margin:0 0 1.5rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.tags li{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:.25rem .8rem;font-size:.9rem}
+.cta{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);text-decoration:none;font-weight:600;padding:.85rem 1.3rem;border-radius:.6rem;min-height:44px}
+.btn:hover{filter:brightness(1.1)}
+.soon{font-size:.95rem;color:var(--muted)}
+section{padding:2rem 0;border-top:1px solid var(--rule)}
+ol.steps{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:1rem;counter-reset:s}
+ol.steps li{background:var(--card);border:1px solid var(--rule);border-radius:.8rem;padding:1rem 1.1rem;counter-increment:s}
+ol.steps li::before{content:counter(s);display:inline-flex;width:2rem;height:2rem;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;align-items:center;justify-content:center;margin-bottom:.5rem}
+ol.steps p{margin:0}
+ul.list{padding-left:1.2rem;margin:.5rem 0 0}
+ul.list li{margin:.35rem 0}
+details{background:var(--card);border:1px solid var(--rule);border-radius:.6rem;padding:.75rem 1rem;margin:.6rem 0}
+summary{font-weight:600;cursor:pointer}
+details p{margin:.6rem 0 0}
+.by5{background:var(--card);border:1px solid var(--rule);border-radius:.8rem;padding:1.25rem}
+footer{padding:2rem 0 3rem;border-top:1px solid var(--rule);font-size:.92rem;color:var(--muted)}
+footer p{margin:.4rem 0}
+@media (min-width:44rem){ol.steps{grid-template-columns:repeat(3,1fr)}.hero{padding:4rem 0 3rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top">RepReceipts</a>
+    <span class="by">A free app by <a href="https://by5.app/?utm_source=repreceipts&amp;utm_medium=web&amp;utm_campaign=free_apps">BY5</a></span>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <div class="hero" id="top">
+      <h1>Skip the speeches. Check the receipts.</h1>
+      <p class="lede">RepReceipts is a free, nonpartisan Android app. Vote blind on real bills in Congress, then see how your own U.S. Representative and Senators actually voted.</p>
+      <ul class="tags" aria-label="Key facts">
+        <li>Free</li>
+        <li>No ads</li>
+        <li>No account needed</li>
+        <li>Votes stay on your phone</li>
+        <li>Open source</li>
+      </ul>
+      <div class="cta">
+        <a class="btn" href="https://github.com/wheelereli94-blip/rep-receipts/releases">Download for Android</a>
+        <span class="soon">Google Play coming soon.</span>
+      </div>
+    </div>
+
+    <section aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <ol class="steps">
+        <li>
+          <h3>Find your district</h3>
+          <p>Enter a ZIP code or address, or tap Locate Me, to see your U.S. Representative and two Senators.</p>
+        </li>
+        <li>
+          <h3>Vote blind</h3>
+          <p>Vote Yea, Nay or Skip on real bills. Each one shows arguments for and against. Sponsors, parties and your representatives' votes stay hidden.</p>
+        </li>
+        <li>
+          <h3>Check the receipts</h3>
+          <p>See where your votes match how your Representative and Senators actually voted, bill by bill.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="privacy">
+      <h2 id="privacy">Your votes stay private</h2>
+      <ul class="list">
+        <li>Your blind votes are stored only on your phone. They are never uploaded.</li>
+        <li>No account is needed to look up your district or vote.</li>
+        <li>No ads, no ad tracking and no selling of data.</li>
+        <li>Optional anonymous usage stats never include how you vote, your address or your GPS location, and you can turn them off in one tap.</li>
+        <li>Clear your saved votes at any time in Privacy &amp; Safety.</li>
+      </ul>
+      <p>Read the full <a href="https://github.com/wheelereli94-blip/rep-receipts/blob/main/PRIVACY_POLICY.md">privacy policy</a>.</p>
+    </section>
+
+    <section aria-labelledby="data">
+      <h2 id="data">Where the data comes from</h2>
+      <p>Votes come from official public records:</p>
+      <ul class="list">
+        <li>Clerk of the U.S. House of Representatives (clerk.house.gov)</li>
+        <li>United States Senate (senate.gov)</li>
+        <li>Congress.gov</li>
+      </ul>
+      <p>District lookup uses the U.S. Census Bureau. RepReceipts is not affiliated with any government agency or political party.</p>
+    </section>
+
+    <section aria-labelledby="faq">
+      <h2 id="faq">Questions</h2>
+      <details>
+        <summary>Is RepReceipts free?</summary>
+        <p>Yes. It is free, has no ads and needs no account to vote. The source code is open under the MIT License.</p>
+      </details>
+      <details>
+        <summary>Does it track how I vote?</summary>
+        <p>No. Your blind votes stay on your phone and are never uploaded. Optional anonymous usage stats, such as which screens are opened, never include your votes, address or GPS location, and you can turn them off.</p>
+      </details>
+      <details>
+        <summary>Is it partisan?</summary>
+        <p>No. Parties and sponsors stay hidden while you vote, and each bill shows both sides. It is not affiliated with any party or government agency.</p>
+      </details>
+      <details>
+        <summary>Where does the data come from?</summary>
+        <p>Official roll-call records from clerk.house.gov, senate.gov and Congress.gov. District lookup uses the U.S. Census Bureau.</p>
+      </details>
+      <details>
+        <summary>What is BY5?</summary>
+        <p>BY5 is a free business-management app for service businesses. RepReceipts is one of its free apps.</p>
+      </details>
+    </section>
+
+    <section aria-labelledby="made-by">
+      <h2 id="made-by">Made by BY5</h2>
+      <div class="by5">
+        <p>RepReceipts is one of the free apps made by BY5. BY5 is a free business-management app for service businesses.</p>
+        <p><a href="https://by5.app/?utm_source=repreceipts&amp;utm_medium=web&amp;utm_campaign=free_apps">Visit by5.app</a></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="get">
+      <h2 id="get">Get RepReceipts</h2>
+      <p>RepReceipts is for Android. Download the latest build from GitHub today. Google Play is coming soon.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/wheelereli94-blip/rep-receipts/releases">Download for Android</a>
+        <a href="https://github.com/wheelereli94-blip/rep-receipts">View the source code</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>RepReceipts is an independent, nonpartisan, open-source project. It is not affiliated with, endorsed by or representing any government entity.</p>
+    <p><a href="https://github.com/wheelereli94-blip/rep-receipts/blob/main/PRIVACY_POLICY.md">Privacy policy</a> · <a href="https://github.com/wheelereli94-blip/rep-receipts">Source code</a> · <a href="https://github.com/wheelereli94-blip/rep-receipts/issues">Report an issue</a> · <a href="https://by5.app/?utm_source=repreceipts&amp;utm_medium=web&amp;utm_campaign=free_apps">BY5</a></p>
+  </div>
+</footer>
+</body>
+</html>
