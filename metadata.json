@@ -1,0 +1,6 @@
+{
+  "name": "RepReceipts",
+  "description": "Zero-signup nationwide U.S. civic transparency app. Vote blind on real Congressional bills and instantly audit how your U.S. Representative and Senators actually vote with you.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

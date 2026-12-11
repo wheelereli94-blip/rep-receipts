@@ -1,0 +1,36 @@
+# Build & IDE artifacts
+*.iml
+.gradle/
+.kotlin/
+/build/
+/app/build/
+/.build-outputs/
+/captures/
+.externalNativeBuild/
+.cxx/
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+
+# Secrets, local properties & signing keys (NEVER commit to public Git)
+local.properties
+/local.properties
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p12
+debug.keystore
+debug.keystore.base64
+# Note: app/google-services.json contains only public Firebase client identifiers (protected by SHA-1 & Firestore rules).
+# Keeping it untracked here breaks AI Studio snapshot persistence; if publishing to a public GitHub repo with your own Firebase project, you may remove it before pushing and use app/google-services.json.example instead.
+
+# Firebase emulator & Node test caches
+*-debug.log
+.firebase/
+node_modules/

@@ -1,0 +1,546 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidGroupCategory(cat) {
+      return cat in ['ENVIRONMENT', 'HOUSING', 'EDUCATION', 'HEALTHCARE', 'INFRASTRUCTURE', 'CIVIC_OVERSIGHT'];
+    }
+
+    function isValidOrgType(ot) {
+      return ot in ['GRASSROOTS', 'NONPROFIT_501C3', 'ADVOCACY_501C4', 'COMMUNITY_COALITION', 'STUDENT_CIVIC'];
+    }
+
+    function isValidVerificationStatus(vs) {
+      return vs in ['UNVERIFIED', 'PENDING', 'VERIFIED', 'REJECTED'];
+    }
+
+    function isValidEventType(et) {
+      return et in ['MEETUP', 'TOWN_HALL', 'HEARING', 'CANVASS', 'CALL_BANK'];
+    }
+
+    function isValidEventStatus(st) {
+      return st in ['SCHEDULED', 'COMPLETED', 'CANCELLED'];
+    }
+
+    function isValidPostType(pt) {
+      return pt in ['UPDATE', 'ACTION_ALERT', 'EVENT_CALLOUT', 'DISCUSSION'];
+    }
+
+    function isValidRsvpStatus(st) {
+      return st in ['GOING', 'INTERESTED'];
+    }
+
+    // 3. Entity Validation Blueprints (Anti-Update-Gap)
+
+    function isValidActionGroup(data) {
+      return data.keys().hasAll([
+               'creatorId', 'creatorName', 'name', 'mission', 'category',
+               'stateCode', 'districtTag', 'city', 'memberCount', 'visibility',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'creatorId', 'creatorName', 'name', 'mission', 'category',
+               'stateCode', 'districtTag', 'city', 'websiteUrl', 'organizationType',
+               'contactEmail', 'ein', 'meetingCadence', 'verificationStatus',
+               'memberCount', 'visibility', 'createdAt', 'updatedAt'
+             ]) &&
+             data.creatorId is string && isValidId(data.creatorId) &&
+             data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80 &&
+             data.name is string && data.name.size() >= 3 && data.name.size() <= 100 &&
+             data.mission is string && data.mission.size() >= 10 && data.mission.size() <= 500 &&
+             data.category is string && isValidGroupCategory(data.category) &&
+             data.stateCode is string && data.stateCode.size() == 2 &&
+             data.districtTag is string && data.districtTag.size() >= 2 && data.districtTag.size() <= 12 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 80 &&
+             (!('websiteUrl' in data) || (data.websiteUrl is string && data.websiteUrl.size() <= 200)) &&
+             (!('organizationType' in data) || (data.organizationType is string && isValidOrgType(data.organizationType))) &&
+             (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 120)) &&
+             (!('ein' in data) || (data.ein is string && data.ein.size() <= 24)) &&
+             (!('meetingCadence' in data) || (data.meetingCadence is string && data.meetingCadence.size() <= 100)) &&
+             (!('verificationStatus' in data) || (data.verificationStatus is string && isValidVerificationStatus(data.verificationStatus))) &&
+             data.memberCount is int && data.memberCount >= 1 && data.memberCount <= 1000000 &&
+             data.visibility == 'PUBLIC' &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidGroupMember(data, groupId, memberId) {
+      return data.keys().hasAll(['userId', 'groupId', 'displayName', 'role', 'joinedAt']) &&
+             data.keys().hasOnly(['userId', 'groupId', 'displayName', 'role', 'joinedAt']) &&
+             data.userId is string && data.userId == memberId &&
+             data.groupId is string && data.groupId == groupId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.role is string && data.role in ['ORGANIZER', 'MEMBER'] &&
+             isValidTimestamp(data.joinedAt);
+    }
+
+    function isValidUserMembership(data, userId, groupId) {
+      return data.keys().hasAll(['userId', 'groupId', 'groupName', 'role', 'joinedAt']) &&
+             data.keys().hasOnly(['userId', 'groupId', 'groupName', 'role', 'joinedAt']) &&
+             data.userId is string && data.userId == userId &&
+             data.groupId is string && data.groupId == groupId &&
+             data.groupName is string && data.groupName.size() >= 3 && data.groupName.size() <= 100 &&
+             data.role is string && data.role in ['ORGANIZER', 'MEMBER'] &&
+             isValidTimestamp(data.joinedAt);
+    }
+
+    function isValidActionEvent(data) {
+      return data.keys().hasAll([
+               'groupId', 'groupName', 'creatorId', 'creatorName', 'title',
+               'description', 'eventType', 'locationName', 'dateLabel',
+               'scheduledEpochMs', 'stateCode', 'districtTag', 'rsvpCount',
+               'status', 'visibility', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'groupId', 'groupName', 'creatorId', 'creatorName', 'title',
+               'description', 'eventType', 'locationName', 'dateLabel',
+               'scheduledEpochMs', 'stateCode', 'districtTag', 'relatedBillNumber',
+               'rsvpCount', 'status', 'visibility', 'createdAt', 'updatedAt'
+             ]) &&
+             data.groupId is string && isValidId(data.groupId) &&
+             data.groupName is string && data.groupName.size() >= 3 && data.groupName.size() <= 100 &&
+             data.creatorId is string && isValidId(data.creatorId) &&
+             data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 80 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() >= 5 && data.description.size() <= 600 &&
+             data.eventType is string && isValidEventType(data.eventType) &&
+             data.locationName is string && data.locationName.size() >= 2 && data.locationName.size() <= 120 &&
+             data.dateLabel is string && data.dateLabel.size() >= 3 && data.dateLabel.size() <= 60 &&
+             data.scheduledEpochMs is int && data.scheduledEpochMs > 0 &&
+             data.stateCode is string && data.stateCode.size() == 2 &&
+             data.districtTag is string && data.districtTag.size() >= 2 && data.districtTag.size() <= 12 &&
+             (!('relatedBillNumber' in data) || (data.relatedBillNumber is string && data.relatedBillNumber.size() <= 30)) &&
+             data.rsvpCount is int && data.rsvpCount >= 0 && data.rsvpCount <= 1000000 &&
+             data.status is string && isValidEventStatus(data.status) &&
+             data.visibility == 'PUBLIC' &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidEventRsvp(data, eventId, userId) {
+      return data.keys().hasAll(['userId', 'eventId', 'displayName', 'status', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'eventId', 'displayName', 'status', 'createdAt']) &&
+             data.userId is string && data.userId == userId &&
+             data.eventId is string && data.eventId == eventId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.status is string && isValidRsvpStatus(data.status) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidUserEventRsvp(data, userId, eventId) {
+      return data.keys().hasAll(['userId', 'eventId', 'eventTitle', 'status', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'eventId', 'eventTitle', 'status', 'createdAt']) &&
+             data.userId is string && data.userId == userId &&
+             data.eventId is string && data.eventId == eventId &&
+             data.eventTitle is string && data.eventTitle.size() >= 3 && data.eventTitle.size() <= 120 &&
+             data.status is string && isValidRsvpStatus(data.status) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidActionPost(data) {
+      return data.keys().hasAll([
+               'groupId', 'groupName', 'authorId', 'authorName', 'content',
+               'postType', 'stateCode', 'visibility', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'groupId', 'groupName', 'authorId', 'authorName', 'content',
+               'postType', 'stateCode', 'visibility', 'createdAt', 'updatedAt'
+             ]) &&
+             data.groupId is string && isValidId(data.groupId) &&
+             data.groupName is string && data.groupName.size() >= 3 && data.groupName.size() <= 100 &&
+             data.authorId is string && isValidId(data.authorId) &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             data.content is string && data.content.size() >= 3 && data.content.size() <= 800 &&
+             data.postType is string && isValidPostType(data.postType) &&
+             data.stateCode is string && data.stateCode.size() == 2 &&
+             data.visibility == 'PUBLIC' &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidContentReport(data) {
+      return data.keys().hasAll(['reporterId', 'targetType', 'targetId', 'reason', 'status', 'createdAt']) &&
+             data.keys().hasOnly(['reporterId', 'targetType', 'targetId', 'reason', 'details', 'status', 'reviewedBy', 'reviewedAt', 'createdAt']) &&
+             data.reporterId is string && isValidId(data.reporterId) &&
+             data.targetType is string && data.targetType in ['GROUP', 'EVENT', 'POST'] &&
+             data.targetId is string && isValidId(data.targetId) &&
+             data.reason is string && data.reason in ['SPAM', 'HARASSMENT', 'MISINFORMATION', 'UNSAFE_OR_ILLEGAL', 'OTHER'] &&
+             data.status is string && data.status in ['OPEN', 'RESOLVED', 'DISMISSED'] &&
+             (!('details' in data) || (data.details is string && data.details.size() <= 500)) &&
+             (!('reviewedBy' in data) || (data.reviewedBy is string && isValidId(data.reviewedBy))) &&
+             (!('reviewedAt' in data) || isValidTimestamp(data.reviewedAt)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'displayName', 'role', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'role', 'createdAt']) &&
+             data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.role is string && data.role in ['MEMBER', 'ADMIN'] &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidHiddenItem(data, userId) {
+      return data.keys().hasAll(['userId', 'targetType', 'targetId', 'createdAt']) &&
+             data.keys().hasOnly(['userId', 'targetType', 'targetId', 'createdAt']) &&
+             data.userId is string && data.userId == userId &&
+             data.targetType is string && data.targetType in ['GROUP', 'EVENT', 'POST'] &&
+             data.targetId is string && isValidId(data.targetId) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 4. Collection Rules
+
+    match /action_groups/{groupId} {
+      allow get: if isSignedIn() &&
+                    isValidId(groupId) &&
+                    (existing().visibility == 'PUBLIC' || existing().creatorId == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+                     (existing().visibility == 'PUBLIC' || existing().creatorId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(groupId) &&
+                       isValidActionGroup(incoming()) &&
+                       incoming().creatorId == request.auth.uid &&
+                       incoming().memberCount == 1 &&
+                       (!('verificationStatus' in incoming()) || incoming().verificationStatus in ['UNVERIFIED', 'PENDING']);
+
+      allow update: if isSignedIn() &&
+                       isValidId(groupId) &&
+                       isValidActionGroup(incoming()) &&
+                       incoming().creatorId == existing().creatorId &&
+                       incoming().createdAt == existing().createdAt && (
+                         // Action 1: Organizer updates group metadata (cannot self-verify)
+                         (
+                           existing().creatorId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'mission', 'category', 'city', 'websiteUrl',
+                             'organizationType', 'contactEmail', 'ein', 'meetingCadence',
+                             'verificationStatus', 'updatedAt'
+                           ]) &&
+                           (
+                             !incoming().diff(existing()).affectedKeys().hasAny(['verificationStatus']) ||
+                             incoming().verificationStatus in ['UNVERIFIED', 'PENDING']
+                           )
+                         ) ||
+                         // Action 1b: Admin verifies or rejects nonprofit/group status
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'verificationStatus', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 2: Atomic member join (+1 paired with member doc creation)
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'updatedAt']) &&
+                           incoming().memberCount == existing().memberCount + 1 &&
+                           !exists(/databases/$(database)/documents/action_groups/$(groupId)/members/$(request.auth.uid)) &&
+                           existsAfter(/databases/$(database)/documents/action_groups/$(groupId)/members/$(request.auth.uid))
+                         ) ||
+                         // Action 3: Atomic member leave (-1 paired with member doc deletion)
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['memberCount', 'updatedAt']) &&
+                           incoming().memberCount == existing().memberCount - 1 &&
+                           existing().creatorId != request.auth.uid &&
+                           exists(/databases/$(database)/documents/action_groups/$(groupId)/members/$(request.auth.uid)) &&
+                           !existsAfter(/databases/$(database)/documents/action_groups/$(groupId)/members/$(request.auth.uid))
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(groupId) &&
+                       (existing().creatorId == request.auth.uid || isAdmin());
+
+      match /members/{memberId} {
+        allow get: if isSignedIn() &&
+                      isValidId(groupId) &&
+                      isValidId(memberId) &&
+                      memberId == request.auth.uid;
+
+        allow list: if isSignedIn() &&
+                       existing().userId == request.auth.uid;
+
+        allow create: if isSignedIn() &&
+                         isValidId(groupId) &&
+                         isValidId(memberId) &&
+                         memberId == request.auth.uid &&
+                         isValidGroupMember(incoming(), groupId, memberId) &&
+                         existsAfter(/databases/$(database)/documents/action_groups/$(groupId)) &&
+                         (
+                           (incoming().role == 'MEMBER') ||
+                           (incoming().role == 'ORGANIZER' &&
+                             getAfter(/databases/$(database)/documents/action_groups/$(groupId)).data.creatorId == request.auth.uid)
+                         );
+
+        allow delete: if isSignedIn() &&
+                         isValidId(groupId) &&
+                         isValidId(memberId) &&
+                         memberId == request.auth.uid &&
+                         existing().role != 'ORGANIZER';
+      }
+    }
+
+    match /action_events/{eventId} {
+      allow get: if isSignedIn() &&
+                    isValidId(eventId) &&
+                    (existing().visibility == 'PUBLIC' || existing().creatorId == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+                     (existing().visibility == 'PUBLIC' || existing().creatorId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(eventId) &&
+                       isValidActionEvent(incoming()) &&
+                       incoming().creatorId == request.auth.uid &&
+                       incoming().status == 'SCHEDULED' &&
+                       incoming().rsvpCount == 1 &&
+                       exists(/databases/$(database)/documents/action_groups/$(incoming().groupId));
+
+      allow update: if isSignedIn() &&
+                       isValidId(eventId) &&
+                       isValidActionEvent(incoming()) &&
+                       incoming().creatorId == existing().creatorId &&
+                       incoming().groupId == existing().groupId &&
+                       incoming().createdAt == existing().createdAt &&
+                       // Terminal State Locking: COMPLETED or CANCELLED events are immutable
+                       existing().status == 'SCHEDULED' && (
+                         // Action 1: Organizer updates event details or marks COMPLETED/CANCELLED
+                         (
+                           existing().creatorId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'description', 'eventType', 'locationName',
+                             'dateLabel', 'scheduledEpochMs', 'relatedBillNumber',
+                             'status', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action 1b: Admin cancels a scheduled event for moderation
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+                           incoming().status == 'CANCELLED'
+                         ) ||
+                         // Action 2: Atomic RSVP add (+1 paired with rsvp doc creation)
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['rsvpCount', 'updatedAt']) &&
+                           incoming().rsvpCount == existing().rsvpCount + 1 &&
+                           !exists(/databases/$(database)/documents/action_events/$(eventId)/rsvps/$(request.auth.uid)) &&
+                           existsAfter(/databases/$(database)/documents/action_events/$(eventId)/rsvps/$(request.auth.uid))
+                         ) ||
+                         // Action 3: Atomic RSVP cancel (-1 paired with rsvp doc deletion)
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['rsvpCount', 'updatedAt']) &&
+                           incoming().rsvpCount == existing().rsvpCount - 1 &&
+                           exists(/databases/$(database)/documents/action_events/$(eventId)/rsvps/$(request.auth.uid)) &&
+                           !existsAfter(/databases/$(database)/documents/action_events/$(eventId)/rsvps/$(request.auth.uid))
+                         )
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(eventId) &&
+                       (existing().creatorId == request.auth.uid || isAdmin());
+
+      match /rsvps/{userId} {
+        allow get: if isSignedIn() &&
+                      isValidId(eventId) &&
+                      isValidId(userId) &&
+                      userId == request.auth.uid;
+
+        allow list: if isSignedIn() &&
+                       existing().userId == request.auth.uid;
+
+        allow create: if isSignedIn() &&
+                         isValidId(eventId) &&
+                         isValidId(userId) &&
+                         userId == request.auth.uid &&
+                         isValidEventRsvp(incoming(), eventId, userId) &&
+                         existsAfter(/databases/$(database)/documents/action_events/$(eventId));
+
+        allow delete: if isSignedIn() &&
+                         isValidId(eventId) &&
+                         isValidId(userId) &&
+                         userId == request.auth.uid;
+      }
+    }
+
+    match /action_posts/{postId} {
+      allow get: if isSignedIn() &&
+                    isValidId(postId) &&
+                    (existing().visibility == 'PUBLIC' || existing().authorId == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+                     (existing().visibility == 'PUBLIC' || existing().authorId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(postId) &&
+                       isValidActionPost(incoming()) &&
+                       incoming().authorId == request.auth.uid &&
+                       exists(/databases/$(database)/documents/action_groups/$(incoming().groupId));
+
+      allow update: if isSignedIn() &&
+                       isValidId(postId) &&
+                       isValidActionPost(incoming()) &&
+                       existing().authorId == request.auth.uid &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().groupId == existing().groupId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['content', 'postType', 'updatedAt']);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(postId) &&
+                       (existing().authorId == request.auth.uid || isAdmin());
+    }
+
+    // 5. Server-Managed Admin Roster & User-Scoped Subcollections
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list: if false;
+      allow write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().role == 'MEMBER';
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (
+                           request.auth.uid == userId &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['displayName'])
+                         ) ||
+                         (
+                           isAdmin() &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['role'])
+                         )
+                       );
+
+      allow delete: if false;
+    }
+
+    match /users/{userId}/memberships/{groupId} {
+      allow get: if isSignedIn() && isValidId(userId) && isValidId(groupId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(groupId) &&
+                       request.auth.uid == userId &&
+                       isValidUserMembership(incoming(), userId, groupId) &&
+                       existsAfter(/databases/$(database)/documents/action_groups/$(groupId));
+
+      allow delete: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(groupId) &&
+                       request.auth.uid == userId;
+    }
+
+    match /users/{userId}/event_rsvps/{eventId} {
+      allow get: if isSignedIn() && isValidId(userId) && isValidId(eventId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(eventId) &&
+                       request.auth.uid == userId &&
+                       isValidUserEventRsvp(incoming(), userId, eventId) &&
+                       existsAfter(/databases/$(database)/documents/action_events/$(eventId));
+
+      allow delete: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(eventId) &&
+                       request.auth.uid == userId;
+    }
+
+    // 6. Community Safety: Abuse Reports (Admin-Reviewed) & Private Hidden Content
+
+    match /content_reports/{reportId} {
+      allow get: if isSignedIn() &&
+                    isValidId(reportId) &&
+                    (existing().reporterId == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn() &&
+                     (existing().reporterId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(reportId) &&
+                       isValidContentReport(incoming()) &&
+                       incoming().reporterId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       !('reviewedBy' in incoming()) &&
+                       !('reviewedAt' in incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(reportId) &&
+                       isValidContentReport(incoming()) &&
+                       incoming().reporterId == existing().reporterId &&
+                       incoming().targetType == existing().targetType &&
+                       incoming().targetId == existing().targetId &&
+                       incoming().reason == existing().reason &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt']) &&
+                       incoming().status in ['RESOLVED', 'DISMISSED'] &&
+                       incoming().reviewedBy == request.auth.uid;
+
+      allow delete: if false;
+    }
+
+    match /users/{userId}/hidden_items/{itemKey} {
+      allow get: if isSignedIn() && isValidId(userId) && isValidId(itemKey) && request.auth.uid == userId;
+      allow list: if isSignedIn() && request.auth.uid == userId;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(itemKey) &&
+                       request.auth.uid == userId &&
+                       isValidHiddenItem(incoming(), userId);
+
+      allow delete: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidId(itemKey) &&
+                       request.auth.uid == userId;
+    }
+  }
+}

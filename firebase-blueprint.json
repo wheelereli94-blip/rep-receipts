@@ -1,0 +1,548 @@
+{
+  "entities": {
+    "ActionGroup": {
+      "title": "ActionGroup",
+      "description": "A local grassroots community action group or civic coalition tied to a U.S. state and Congressional district.",
+      "type": "object",
+      "properties": {
+        "creatorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the organizer who created the group (immutable)."
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Public display name of the group organizer."
+        },
+        "name": {
+          "type": "string",
+          "description": "Community action group name (3 to 100 chars)."
+        },
+        "mission": {
+          "type": "string",
+          "description": "Short mission statement and focus areas (10 to 500 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ENVIRONMENT", "HOUSING", "EDUCATION", "HEALTHCARE", "INFRASTRUCTURE", "CIVIC_OVERSIGHT"],
+          "description": "Civic focus category."
+        },
+        "stateCode": {
+          "type": "string",
+          "description": "2-letter uppercase U.S. state abbreviation."
+        },
+        "districtTag": {
+          "type": "string",
+          "description": "Congressional district identifier (e.g., ME-01, CA-11)."
+        },
+        "city": {
+          "type": "string",
+          "description": "Town, city, or region served by the group."
+        },
+        "websiteUrl": {
+          "type": "string",
+          "description": "Optional public group website URL (validated https://)."
+        },
+        "organizationType": {
+          "type": "string",
+          "enum": ["GRASSROOTS", "NONPROFIT_501C3", "ADVOCACY_501C4", "COMMUNITY_COALITION", "STUDENT_CIVIC"],
+          "description": "Organization legal/civic classification."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Optional public organizer contact email."
+        },
+        "ein": {
+          "type": "string",
+          "description": "Optional 501(c)(3) or 501(c)(4) EIN for nonprofit verification."
+        },
+        "meetingCadence": {
+          "type": "string",
+          "description": "Optional regular meeting schedule description."
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["UNVERIFIED", "PENDING", "VERIFIED", "REJECTED"],
+          "description": "Admin-controlled verification badge status. Users may only set UNVERIFIED or PENDING."
+        },
+        "memberCount": {
+          "type": "integer",
+          "description": "Active member count maintained atomically with member subcollection writes."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["PUBLIC"],
+          "description": "Visibility scope enabling authenticated community discovery."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and updates."
+        }
+      },
+      "required": [
+        "creatorId",
+        "creatorName",
+        "name",
+        "mission",
+        "category",
+        "stateCode",
+        "districtTag",
+        "city",
+        "memberCount",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Membership record for an authenticated user within an ActionGroup.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the member (must match document ID)."
+        },
+        "groupId": {
+          "type": "string",
+          "description": "Parent ActionGroup document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name of the member."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ORGANIZER", "MEMBER"],
+          "description": "Role within the group; ORGANIZER restricted to group creator."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on join."
+        }
+      },
+      "required": ["userId", "groupId", "displayName", "role", "joinedAt"]
+    },
+    "UserMembership": {
+      "title": "UserMembership",
+      "description": "Per-user index entry tracking an ActionGroup the user has joined.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID."
+        },
+        "groupId": {
+          "type": "string",
+          "description": "Joined ActionGroup document ID."
+        },
+        "groupName": {
+          "type": "string",
+          "description": "Cached name of the joined ActionGroup."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["ORGANIZER", "MEMBER"],
+          "description": "User's role in the group."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on join."
+        }
+      },
+      "required": ["userId", "groupId", "groupName", "role", "joinedAt"]
+    },
+    "ActionEvent": {
+      "title": "ActionEvent",
+      "description": "A scheduled community civic event (town hall, preparedness meetup, public hearing, canvass, or call bank).",
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "description": "Hosting ActionGroup document ID."
+        },
+        "groupName": {
+          "type": "string",
+          "description": "Hosting ActionGroup display name."
+        },
+        "creatorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the organizer who scheduled the event."
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Public display name of the event organizer."
+        },
+        "title": {
+          "type": "string",
+          "description": "Event headline (3 to 120 chars)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Agenda and details for attendees (5 to 600 chars)."
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["MEETUP", "TOWN_HALL", "HEARING", "CANVASS", "CALL_BANK"],
+          "description": "Category of civic action event."
+        },
+        "locationName": {
+          "type": "string",
+          "description": "Venue name, town hall room, or meeting link label."
+        },
+        "dateLabel": {
+          "type": "string",
+          "description": "Human-readable scheduled date and time label."
+        },
+        "scheduledEpochMs": {
+          "type": "integer",
+          "description": "Scheduled start time in epoch milliseconds for sorting."
+        },
+        "stateCode": {
+          "type": "string",
+          "description": "2-letter U.S. state code."
+        },
+        "districtTag": {
+          "type": "string",
+          "description": "Congressional district identifier."
+        },
+        "relatedBillNumber": {
+          "type": "string",
+          "description": "Optional Congressional bill number tied to this event (e.g., H.R. 1)."
+        },
+        "rsvpCount": {
+          "type": "integer",
+          "description": "Number of confirmed RSVPs maintained atomically."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SCHEDULED", "COMPLETED", "CANCELLED"],
+          "description": "Lifecycle status of the event (COMPLETED and CANCELLED are terminal)."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["PUBLIC"],
+          "description": "Public discovery scope for authenticated users."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and updates."
+        }
+      },
+      "required": [
+        "groupId",
+        "groupName",
+        "creatorId",
+        "creatorName",
+        "title",
+        "description",
+        "eventType",
+        "locationName",
+        "dateLabel",
+        "scheduledEpochMs",
+        "stateCode",
+        "districtTag",
+        "rsvpCount",
+        "status",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "EventRsvp": {
+      "title": "EventRsvp",
+      "description": "Individual RSVP confirmation for a scheduled ActionEvent.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the attendee (must match document ID)."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Parent ActionEvent document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name of the attendee."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["GOING", "INTERESTED"],
+          "description": "RSVP attendance status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on RSVP."
+        }
+      },
+      "required": ["userId", "eventId", "displayName", "status", "createdAt"]
+    },
+    "UserEventRsvp": {
+      "title": "UserEventRsvp",
+      "description": "Per-user index entry tracking an ActionEvent the user has RSVP'd to.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated user UID."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "ActionEvent document ID."
+        },
+        "eventTitle": {
+          "type": "string",
+          "description": "Cached event title."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["GOING", "INTERESTED"],
+          "description": "RSVP attendance status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on RSVP."
+        }
+      },
+      "required": ["userId", "eventId", "eventTitle", "status", "createdAt"]
+    },
+    "ActionPost": {
+      "title": "ActionPost",
+      "description": "Coordination update, call-to-action alert, or event callout posted within a community action group.",
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "type": "string",
+          "description": "ActionGroup document ID."
+        },
+        "groupName": {
+          "type": "string",
+          "description": "ActionGroup display name."
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the post author (immutable)."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Public display name of the post author."
+        },
+        "content": {
+          "type": "string",
+          "description": "Coordination update body (3 to 800 chars)."
+        },
+        "postType": {
+          "type": "string",
+          "enum": ["UPDATE", "ACTION_ALERT", "EVENT_CALLOUT", "DISCUSSION"],
+          "description": "Post category tag."
+        },
+        "stateCode": {
+          "type": "string",
+          "description": "2-letter U.S. state abbreviation."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["PUBLIC"],
+          "description": "Public discovery scope for authenticated users."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and updates."
+        }
+      },
+      "required": [
+        "groupId",
+        "groupName",
+        "authorId",
+        "authorName",
+        "content",
+        "postType",
+        "stateCode",
+        "visibility",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContentReport": {
+      "title": "ContentReport",
+      "description": "Immutable abuse or safety report filed by an authenticated user against a group, event, or post.",
+      "type": "object",
+      "properties": {
+        "reporterId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reporting user."
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["GROUP", "EVENT", "POST"],
+          "description": "Type of community content being reported."
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Document ID of the reported item."
+        },
+        "reason": {
+          "type": "string",
+          "enum": ["SPAM", "HARASSMENT", "MISINFORMATION", "UNSAFE_OR_ILLEGAL", "OTHER"],
+          "description": "Moderation reason category."
+        },
+        "details": {
+          "type": "string",
+          "description": "Optional context provided by reporter (up to 400 chars)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["OPEN", "RESOLVED", "DISMISSED"],
+          "description": "Moderation lifecycle status. Reporters create as OPEN; admins resolve or dismiss."
+        },
+        "reviewedBy": {
+          "type": "string",
+          "description": "UID of admin who reviewed the report."
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin reviewed the report."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "status", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Minimal user account record storing server-controlled platform role (MEMBER or ADMIN).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID matching document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["MEMBER", "ADMIN"],
+          "description": "Platform role. Regular users cannot self-assign ADMIN."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp."
+        }
+      },
+      "required": ["userId", "displayName", "role", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Server-managed marker document keyed by Firebase Auth UID granting Admin Console privileges. Clients can never write to this collection.",
+      "type": "object",
+      "properties": {
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional timestamp recorded via Firebase Console or Admin SDK."
+        }
+      }
+    },
+    "HiddenItem": {
+      "title": "HiddenItem",
+      "description": "User-private hidden/muted community content entry.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["GROUP", "EVENT", "POST"],
+          "description": "Type of hidden content."
+        },
+        "targetId": {
+          "type": "string",
+          "description": "Document ID of hidden content."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "targetType", "targetId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/action_groups/{groupId}": {
+      "schema": { "$ref": "#/entities/ActionGroup" },
+      "description": "Community action groups and local coalitions."
+    },
+    "/action_groups/{groupId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Group membership records keyed by member UID."
+    },
+    "/action_events/{eventId}": {
+      "schema": { "$ref": "#/entities/ActionEvent" },
+      "description": "Scheduled civic action events hosted by community groups."
+    },
+    "/action_events/{eventId}/rsvps/{userId}": {
+      "schema": { "$ref": "#/entities/EventRsvp" },
+      "description": "Event RSVP confirmations keyed by attendee UID."
+    },
+    "/action_posts/{postId}": {
+      "schema": { "$ref": "#/entities/ActionPost" },
+      "description": "Community coordination posts and action alerts."
+    },
+    "/content_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ContentReport" },
+      "description": "Community moderation and safety reports reviewed by admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-managed admin roster keyed by Firebase Auth UID (clients can never write)."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User account profile with protected platform role."
+    },
+    "/users/{userId}/memberships/{groupId}": {
+      "schema": { "$ref": "#/entities/UserMembership" },
+      "description": "User-scoped index of joined ActionGroups."
+    },
+    "/users/{userId}/event_rsvps/{eventId}": {
+      "schema": { "$ref": "#/entities/UserEventRsvp" },
+      "description": "User-scoped index of confirmed ActionEvent RSVPs."
+    },
+    "/users/{userId}/hidden_items/{itemKey}": {
+      "schema": { "$ref": "#/entities/HiddenItem" },
+      "description": "User-private list of muted/hidden groups, events, or posts."
+    }
+  }
+}
