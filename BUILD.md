@@ -131,7 +131,21 @@ the repo's **Releases** page, attaching the release APK.
 
 ## 6. Make Google Sign-In work (Firebase)
 
-Google Sign-In only works if Firebase knows the app's signing fingerprints.
+Google Sign-In only works if (a) the build has the real Firebase config file and
+(b) Firebase knows the app's signing fingerprints.
+
+**(a) The Firebase config file.** The repo does not contain `google-services.json`.
+Until you add it as a secret, GitHub builds use a placeholder (all zeros), so the app
+opens but Firebase, the community features and Google Sign-In will not work.
+Once the Android app below is registered in Firebase:
+
+1. In Firebase **Project settings** > **Your apps** > the **app.by5.repreceipts** app,
+   click **Download google-services.json**.
+2. Open the file in a text editor and copy all of it.
+3. In GitHub: **Settings** > **Secrets and variables** > **Actions** >
+   **New repository secret**, name `GOOGLE_SERVICES_JSON`, paste the text, save.
+
+**(b) The fingerprints.**
 
 1. In Play Console, open your app > **Test and release** > **App integrity**
    (older menus: **Setup > App integrity**) > **App signing**.

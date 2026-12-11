@@ -51,8 +51,27 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      # No google-services.json is committed. The app's build file already sets
-      # missingGoogleServicesStrategy = WARN, so the build continues without it.
+      # No google-services.json is committed. The app's code needs the
+      # default_web_client_id string that the google-services plugin makes from that
+      # file, so the build cannot compile without one. Use the real config from the
+      # optional GOOGLE_SERVICES_JSON secret if it exists; otherwise use the repo's
+      # placeholder example (all zeros / REPLACE_ME values) on the runner only.
+      # Nothing is committed. With the placeholder, Firebase and Google Sign-In will
+      # not work in the built app.
+      - name: Provide google-services.json (runner only)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -f app/google-services.json ]; then
+            echo "Using committed app/google-services.json"
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "Using google-services.json from the GOOGLE_SERVICES_JSON secret"
+          else
+            sed "s/com\.aistudio\.repreceipts\.kxvqmr/$APP_ID/" app/google-services.json.example > app/google-services.json
+            echo "::warning::Using placeholder google-services.json. Firebase and Google Sign-In will not work in this build."
+          fi
+
       - name: Unit tests
         run: ./gradlew testDebugUnitTest -PappId=$APP_ID --stacktrace
 
@@ -130,6 +149,21 @@ jobs:
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
           echo "Version name: $NAME, version code: $GITHUB_RUN_NUMBER"
+
+      - name: Provide google-services.json (runner only)
+        if: steps.check.outputs.has_key == 'true'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -f app/google-services.json ]; then
+            echo "Using committed app/google-services.json"
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "Using google-services.json from the GOOGLE_SERVICES_JSON secret"
+          else
+            sed "s/com\.aistudio\.repreceipts\.kxvqmr/$APP_ID/" app/google-services.json.example > app/google-services.json
+            echo "::warning::Using placeholder google-services.json. Firebase and Google Sign-In will NOT work in this release build. Add the GOOGLE_SERVICES_JSON secret (see BUILD.md)."
+          fi
 
       - name: Decode upload keystore
         if: steps.check.outputs.has_key == 'true'
