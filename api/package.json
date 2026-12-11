@@ -1,0 +1,20 @@
+{
+  "name": "repreceipts-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free, read-only public API, MCP server and embeddable widget for RepReceipts (BY5).",
+  "type": "module",
+  "scripts": {
+    "build:data": "node scripts/build-data.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/build-data.mjs && vitest run",
+    "dev": "node scripts/build-data.mjs && wrangler dev",
+    "deploy": "node scripts/build-data.mjs && wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261209.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
+  }
+}

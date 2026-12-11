@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RepReceipts embed demo</title>
+  <meta name="description" content="Demo of the free RepReceipts embed: a small card of a member of Congress's recorded votes on tracked bills.">
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    code, pre { background: #f6f8fa; border-radius: 6px; padding: 2px 6px; }
+    pre { padding: 12px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>RepReceipts embed demo</h1>
+  <p>Paste this on any page to show how a member of Congress voted on the bills RepReceipts tracks. Free, no cookies, no key.</p>
+  <pre><code>&lt;div data-repreceipts-member="K000377"&gt;&lt;/div&gt;
+&lt;script src="https://YOUR-API-HOST/embed.js" async&gt;&lt;/script&gt;</code></pre>
+  <p>Find a member's bioguide ID with <code>/v1/members?state=ME&amp;district=1</code>.</p>
+
+  <div class="grid">
+    <div data-repreceipts-member="K000377"></div>
+    <div data-repreceipts-member="O000172" data-repreceipts-limit="4"></div>
+    <div data-repreceipts-member="B001318" data-repreceipts-limit="3"></div>
+  </div>
+
+  <!-- On the deployed Worker this loads from the same host. Opened as a local file, set
+       data-repreceipts-api on each div to your API address. -->
+  <script src="embed.js" async></script>
+</body>
+</html>

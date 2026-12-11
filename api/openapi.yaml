@@ -1,0 +1,440 @@
+openapi: 3.1.0
+info:
+  title: RepReceipts Public API
+  version: 1.0.0
+  summary: Free, read-only API for U.S. congressional roll-call votes on the bills RepReceipts tracks.
+  description: |
+    RepReceipts is a free, nonpartisan civic app made by BY5 (https://by5.app).
+    This API serves only public government records: members of Congress, tracked bills,
+    and official recorded roll-call votes (Yea/Nay) from the U.S. House Clerk and the U.S. Senate.
+
+    - No user data: the API holds no app accounts, community posts, or any app user's votes.
+    - Read-only: every data endpoint is `GET`.
+    - CORS is open (`Access-Control-Allow-Origin: *`), so you can call it from any web page.
+    - Every response body carries a `sources` array naming the official sources
+      (clerk.house.gov, senate.gov, congress.gov).
+    - A member with no recorded Yea/Nay on a bill (absent, other chamber, not yet in office)
+      is reported as `NO_RECORDED_VOTE`. Votes are never guessed.
+
+    Not affiliated with, endorsed by, or speaking for any government body.
+
+    **Free tier:** no key, 60 requests per minute per IP. Over the limit you get `429` with a
+    `Retry-After` header. The limit is enforced in memory per Cloudflare isolate, so it is best
+    effort, not exact.
+
+    **Optional free API key tier (planned, not built):** a free key sent as `X-API-Key` for
+    higher limits and usage stats. Not available yet; no key is needed today.
+  license:
+    name: Data is U.S. government public record; API code under the repository license.
+  contact:
+    name: BY5
+    url: https://by5.app
+servers:
+  - url: https://api.example.invalid
+    description: Placeholder. Replace with the deployed Worker URL after the owner deploys.
+tags:
+  - name: Bills
+  - name: Members
+  - name: Districts
+security: []
+paths:
+  /v1/bills:
+    get:
+      tags: [Bills]
+      operationId: listBills
+      summary: List tracked bills, newest vote first
+      parameters:
+        - name: q
+          in: query
+          description: Case-insensitive text search over bill number, title and summary.
+          schema: { type: string, maxLength: 100 }
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [healthcare, taxes-economy, tech-privacy, energy, defense, civil-rights]
+        - name: congress
+          in: query
+          schema: { type: integer, example: 118 }
+        - name: chamber
+          in: query
+          description: Only bills with a recorded roll call in this chamber.
+          schema: { type: string, enum: [house, senate] }
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+      responses:
+        "200":
+          description: Bills
+          headers: { $ref: "#/components/x-standard-headers" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Bill" }
+                      pagination: { $ref: "#/components/schemas/Pagination" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /v1/bills/{id}:
+    get:
+      tags: [Bills]
+      operationId: getBill
+      summary: Get one tracked bill
+      parameters:
+        - $ref: "#/components/parameters/billId"
+      responses:
+        "200":
+          description: Bill
+          headers: { $ref: "#/components/x-standard-headers" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Bill" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /v1/bills/{id}/votes:
+    get:
+      tags: [Bills]
+      operationId: getBillVotes
+      summary: Recorded roll-call votes on one bill
+      parameters:
+        - $ref: "#/components/parameters/billId"
+        - name: position
+          in: query
+          schema: { type: string, enum: [YEA, NAY] }
+        - name: state
+          in: query
+          description: Two-letter state code. Only members in the bundled roster can be matched by state.
+          schema: { type: string, pattern: "^[A-Za-z]{2}$" }
+      responses:
+        "200":
+          description: Votes
+          headers: { $ref: "#/components/x-standard-headers" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/BillVotes" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /v1/members:
+    get:
+      tags: [Members]
+      operationId: listMembers
+      summary: List members of Congress in the roster
+      description: |
+        Filter by state and House district. With `state` and `district`, returns that
+        district's representative plus the state's two senators (when in the roster).
+      parameters:
+        - name: state
+          in: query
+          schema: { type: string, pattern: "^[A-Za-z]{2}$", example: ME }
+        - name: district
+          in: query
+          description: House district number. 0 or AL means at-large.
+          schema: { type: string, example: "1" }
+        - name: chamber
+          in: query
+          schema: { type: string, enum: [house, senate] }
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/offset"
+      responses:
+        "200":
+          description: Members
+          headers: { $ref: "#/components/x-standard-headers" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: "#/components/schemas/Member" }
+                      pagination: { $ref: "#/components/schemas/Pagination" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /v1/members/{bioguideId}:
+    get:
+      tags: [Members]
+      operationId: getMember
+      summary: Get one member by bioguide ID
+      parameters:
+        - $ref: "#/components/parameters/bioguideId"
+      responses:
+        "200":
+          description: Member. `inRoster` is false when the member appears in roll-call data but not in the bundled roster (name and state are then null).
+          headers: { $ref: "#/components/x-standard-headers" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/Member" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /v1/members/{bioguideId}/votes:
+    get:
+      tags: [Members]
+      operationId: getMemberVotes
+      summary: A member's recorded votes on every tracked bill, newest first
+      parameters:
+        - $ref: "#/components/parameters/bioguideId"
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 50 }
+        - name: recordedOnly
+          in: query
+          description: When true, leave out bills where the member has no recorded vote.
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Member votes
+          headers: { $ref: "#/components/x-standard-headers" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/MemberVotes" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /v1/districts/{stateDistrict}:
+    get:
+      tags: [Districts]
+      operationId: getDistrict
+      summary: A congressional district and its members
+      description: Path form is `{state}-{district}`, for example `ME-01`, `ME-1` or `VT-AL`.
+      parameters:
+        - name: stateDistrict
+          in: path
+          required: true
+          schema: { type: string, pattern: "^[A-Za-z]{2}-([0-9]{1,2}|AL|al)$", example: ME-01 }
+      responses:
+        "200":
+          description: District
+          headers: { $ref: "#/components/x-standard-headers" }
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Envelope"
+                  - type: object
+                    properties:
+                      data: { $ref: "#/components/schemas/District" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+  /mcp:
+    post:
+      summary: Remote MCP server (Streamable HTTP, JSON-RPC 2.0)
+      description: |
+        Read-only Model Context Protocol endpoint for AI assistants. Tools: `search_bills`,
+        `get_bill_votes`, `find_my_members`, `get_member_votes`. Stateless; responses are
+        `application/json`. Shares the 60 requests/minute/IP free-tier limit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: JSON-RPC response }
+        "202": { description: Notification accepted }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+components:
+  parameters:
+    limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+    billId:
+      name: id
+      in: path
+      required: true
+      description: RepReceipts bill ID, for example `hr_7521`.
+      schema: { type: string, pattern: "^[a-z0-9_]{1,64}$", example: hr_7521 }
+    bioguideId:
+      name: bioguideId
+      in: path
+      required: true
+      description: Official Biographical Directory ID (bioguide.congress.gov).
+      schema: { type: string, pattern: "^[A-Za-z][0-9]{6}$", example: K000377 }
+  x-standard-headers:
+    Access-Control-Allow-Origin:
+      schema: { type: string, const: "*" }
+    Cache-Control:
+      description: "Data responses: public, max-age=3600, s-maxage=86400"
+      schema: { type: string }
+    X-RateLimit-Limit:
+      schema: { type: integer, example: 60 }
+    X-RateLimit-Remaining:
+      schema: { type: integer }
+    X-RateLimit-Reset:
+      description: Seconds until the current window resets.
+      schema: { type: integer }
+  responses:
+    BadRequest:
+      description: Invalid parameter
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooManyRequests:
+      description: Free-tier rate limit (60 requests per minute per IP) exceeded.
+      headers:
+        Retry-After:
+          description: Seconds to wait before retrying.
+          schema: { type: integer }
+        X-RateLimit-Limit:
+          schema: { type: integer, example: 60 }
+        X-RateLimit-Remaining:
+          schema: { type: integer, example: 0 }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Source:
+      type: object
+      required: [name, url]
+      properties:
+        name: { type: string, example: Office of the Clerk, U.S. House of Representatives }
+        url: { type: string, format: uri, example: https://clerk.house.gov }
+    Envelope:
+      type: object
+      required: [sources, disclaimer]
+      properties:
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/Source" }
+        disclaimer: { type: string }
+    Pagination:
+      type: object
+      properties:
+        total: { type: integer }
+        limit: { type: integer }
+        offset: { type: integer }
+    Error:
+      allOf:
+        - $ref: "#/components/schemas/Envelope"
+        - type: object
+          required: [error]
+          properties:
+            error:
+              type: object
+              properties:
+                code: { type: string, example: not_found }
+                message: { type: string }
+    Bill:
+      type: object
+      properties:
+        id: { type: string, example: hr_7521 }
+        billNumber: { type: string, example: H.R. 7521 }
+        title: { type: string }
+        category: { type: string }
+        congress: { type: [integer, "null"], example: 118 }
+        voteDate: { type: string, format: date }
+        congressSession: { type: string }
+        chambers:
+          type: array
+          items: { type: string, enum: [house, senate] }
+        summary: { type: string }
+        perspectives:
+          type: object
+          description: One-sentence summaries of what supporters and critics argue.
+          properties:
+            supporters: { type: string }
+            critics: { type: string }
+        outcome: { type: string }
+        officialTally: { type: string, example: House 352–65 · Senate 79–18 }
+        houseRollCallUrl: { type: [string, "null"], format: uri }
+        senateRollCallUrl: { type: [string, "null"], format: uri }
+        congressGovUrl: { type: [string, "null"], format: uri }
+    Member:
+      type: object
+      properties:
+        bioguideId: { type: string, example: K000377 }
+        name: { type: [string, "null"] }
+        chamber: { type: [string, "null"], enum: [house, senate, null] }
+        state: { type: [string, "null"] }
+        district: { type: [integer, "null"], description: "0 = at-large; null for senators" }
+        party: { type: [string, "null"] }
+        officialUrl: { type: [string, "null"], format: uri }
+        photoUrl: { type: [string, "null"], format: uri }
+        bioguideUrl: { type: string, format: uri }
+        inRoster: { type: boolean }
+    VotePosition:
+      type: string
+      enum: [YEA, NAY, NO_RECORDED_VOTE]
+    BillVotes:
+      type: object
+      properties:
+        bill: { $ref: "#/components/schemas/Bill" }
+        counts:
+          type: object
+          description: Counts of Yea/Nay records in the bundled dataset (both chambers combined). See `bill.officialTally` for the official result.
+          properties:
+            yea: { type: integer }
+            nay: { type: integer }
+        votes:
+          type: array
+          items:
+            type: object
+            properties:
+              member: { $ref: "#/components/schemas/Member" }
+              position: { $ref: "#/components/schemas/VotePosition" }
+    MemberVotes:
+      type: object
+      properties:
+        member: { $ref: "#/components/schemas/Member" }
+        votes:
+          type: array
+          items:
+            type: object
+            properties:
+              bill:
+                type: object
+                properties:
+                  id: { type: string }
+                  billNumber: { type: string }
+                  title: { type: string }
+                  category: { type: string }
+                  voteDate: { type: string, format: date }
+                  officialTally: { type: string }
+              position: { $ref: "#/components/schemas/VotePosition" }
+              rollCallUrl: { type: [string, "null"], format: uri }
+    District:
+      type: object
+      properties:
+        state: { type: string, example: ME }
+        district: { type: integer, example: 1 }
+        label: { type: string, example: ME-01 }
+        representative: { oneOf: [{ $ref: "#/components/schemas/Member" }, { type: "null" }] }
+        senators:
+          type: array
+          items: { $ref: "#/components/schemas/Member" }
+        note: { type: [string, "null"] }

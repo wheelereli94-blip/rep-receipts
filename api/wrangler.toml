@@ -1,0 +1,18 @@
+# Cloudflare Workers config for the RepReceipts public API (free tier).
+# Owner's step: run `npx wrangler login` once; wrangler picks your account at deploy time.
+# No account ID is stored here on purpose. To pin one, uncomment and fill in:
+# account_id = "<YOUR_CLOUDFLARE_ACCOUNT_ID>"
+name = "repreceipts-api"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+# Serves widget/embed.js at /embed.js and widget/demo.html at /demo.html.
+[assets]
+directory = "./widget"
+
+# Optional custom domain (owner's step, after deploy). Example only:
+# routes = [{ pattern = "<api.your-domain.example>", custom_domain = true }]
+
+[observability]
+enabled = false
