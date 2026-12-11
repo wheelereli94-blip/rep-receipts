@@ -1,0 +1,18 @@
+{
+  "name": "RepReceipts",
+  "short_name": "RepReceipts",
+  "description": "Vote blind on real bills, then see how your members of Congress actually voted. Free and nonpartisan. Your votes stay on your device.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111214",
+  "theme_color": "#111214",
+  "lang": "en-US",
+  "categories": ["education", "news", "politics"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
