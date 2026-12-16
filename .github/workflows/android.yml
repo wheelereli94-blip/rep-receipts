@@ -1,11 +1,7 @@
 name: Android build
 
+# Manual only: GitHub bills Actions minutes on this private repo. Builds normally run on the Mac or in a Claude session.
 on:
-  push:
-    branches: [claude/android-build]
-    tags: ['v*']
-  pull_request:
-    branches: [main]
   workflow_dispatch:
     inputs:
       version_name:
