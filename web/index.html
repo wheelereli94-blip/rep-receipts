@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>RepReceipts: Vote Blind, Then See How Your Members of Congress Voted</title>
+<meta name="description" content="Free, nonpartisan web app. Enter your ZIP, vote Yea or Nay on real bills without seeing how anyone voted, then see how your U.S. Representative and Senators actually voted. Your votes stay on your device.">
+<meta name="theme-color" content="#111214">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RepReceipts by BY5">
+<meta property="og:title" content="RepReceipts: Vote Blind, Then Check the Receipts">
+<meta property="og:description" content="Vote on real bills without party labels, then compare with how your own members of Congress voted. Free, nonpartisan, votes stay on your device.">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "RepReceipts",
+  "description": "A free, nonpartisan web app. Vote blind on real bills in Congress, then see how your own U.S. Representative and Senators actually voted. Your votes stay on your device.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (web browser)",
+  "isAccessibleForFree": true,
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/wheelereli94-blip/rep-receipts",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "publisher": { "@type": "Organization", "name": "BY5", "url": "https://by5.app" }
+}
+</script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p class="brand"><span class="brand-name">RepReceipts</span> <span class="brand-tag">Vote blind. Check the receipts.</span></p>
+</header>
+
+<main id="main" tabindex="-1">
+  <noscript>
+    <p class="notice">RepReceipts needs JavaScript to look up your district and score your votes. Everything runs in your browser; nothing is sent anywhere.</p>
+  </noscript>
+
+  <div id="challenge-banner" class="banner" hidden>
+    <p><strong>Friend challenge</strong> <span id="challenge-banner-text"></span></p>
+    <button type="button" class="btn btn-quiet" id="challenge-exit">Use all bills instead</button>
+  </div>
+
+  <!-- Step 1: ZIP -->
+  <section id="step-zip" class="step" aria-labelledby="zip-title">
+    <h1 id="zip-title" tabindex="-1">See how your members of Congress really vote</h1>
+    <ol class="how">
+      <li>Enter your ZIP code to find your U.S. Representative and Senators.</li>
+      <li>Vote Yea or Nay on real bills. You won't see how anyone voted yet.</li>
+      <li>After 3 votes, reveal your receipts: how your own members voted, and how often they matched you.</li>
+    </ol>
+    <form id="zip-form" class="card" novalidate>
+      <label for="zip-input">Your 5-digit ZIP code</label>
+      <div class="row">
+        <input id="zip-input" name="zip" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" aria-describedby="zip-help zip-error" required>
+        <button type="submit" class="btn btn-primary">Find my members</button>
+      </div>
+      <p id="zip-help" class="help">Your ZIP is used only in this browser to find your district. It is never sent anywhere.</p>
+      <p id="zip-error" class="error" role="alert"></p>
+    </form>
+    <details class="card">
+      <summary>Got a challenge code from a friend?</summary>
+      <form id="challenge-form" novalidate>
+        <label for="challenge-input">Challenge code or link</label>
+        <div class="row">
+          <input id="challenge-input" type="text" autocomplete="off" spellcheck="false" placeholder="RR-ABCDE" aria-describedby="challenge-error">
+          <button type="submit" class="btn">Load challenge</button>
+        </div>
+        <p id="challenge-error" class="error" role="alert"></p>
+      </form>
+    </details>
+  </section>
+
+  <!-- Step 2: pick district for split or unverified ZIPs -->
+  <section id="step-district" class="step" aria-labelledby="district-title" hidden>
+    <h2 id="district-title" tabindex="-1">Which district are you in?</h2>
+    <p id="district-intro"></p>
+    <form id="district-form" class="card" novalidate>
+      <fieldset>
+        <legend id="district-legend">Choose your House district</legend>
+        <div id="district-options" class="options"></div>
+      </fieldset>
+      <p class="help">Not sure? The U.S. House has an official lookup by street address: <a href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener noreferrer">Find your representative on house.gov</a>.</p>
+      <p id="district-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="submit" class="btn btn-primary">Continue</button>
+        <button type="button" class="btn btn-quiet" data-go="zip">Change ZIP</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Step 3: delegation -->
+  <section id="step-delegation" class="step" aria-labelledby="delegation-title" hidden>
+    <h2 id="delegation-title" tabindex="-1">Your members of Congress</h2>
+    <p id="delegation-place" class="lead"></p>
+    <ul id="delegation-list" class="members"></ul>
+    <p id="delegation-note" class="notice" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="start-voting">Start voting</button>
+      <button type="button" class="btn btn-quiet" data-go="zip">Change ZIP</button>
+    </div>
+  </section>
+
+  <!-- Step 4: blind voting -->
+  <section id="step-vote" class="step" aria-labelledby="vote-title" hidden>
+    <h2 id="vote-title" class="visually-hidden" tabindex="-1">Vote on bills</h2>
+    <p id="vote-progress" class="progress-text" aria-live="polite"></p>
+    <div class="progress" aria-hidden="true"><span id="vote-progress-bar"></span></div>
+    <article id="bill-card" class="card bill" aria-labelledby="bill-title">
+      <p class="kicker"><span id="bill-number"></span> · <span id="bill-category"></span> · Voted <span id="bill-date"></span></p>
+      <h3 id="bill-title"></h3>
+      <p id="bill-summary"></p>
+      <details>
+        <summary>What each side says</summary>
+        <dl class="sides">
+          <dt>Supporters say</dt><dd id="bill-for"></dd>
+          <dt>Critics say</dt><dd id="bill-against"></dd>
+        </dl>
+      </details>
+      <fieldset class="vote-choices">
+        <legend>How would you vote?</legend>
+        <div class="choice-row">
+          <button type="button" class="btn btn-choice" data-choice="YEA" aria-pressed="false">Yea</button>
+          <button type="button" class="btn btn-choice" data-choice="NAY" aria-pressed="false">Nay</button>
+          <button type="button" class="btn btn-quiet" data-choice="SKIP" aria-pressed="false">Skip</button>
+        </div>
+        <label class="check"><input type="checkbox" id="priority-input"> This one matters a lot to me (counts double)</label>
+      </fieldset>
+    </article>
+    <div class="actions nav">
+      <button type="button" class="btn btn-quiet" id="prev-bill">Previous bill</button>
+      <button type="button" class="btn btn-quiet" id="next-bill">Next bill</button>
+    </div>
+    <div class="reveal-box">
+      <p id="reveal-hint" class="help"></p>
+      <button type="button" class="btn btn-primary" id="reveal-btn" hidden>Reveal my receipts</button>
+    </div>
+  </section>
+
+  <!-- Step 5: receipts -->
+  <section id="step-receipts" class="step" aria-labelledby="receipts-title" hidden>
+    <h2 id="receipts-title" tabindex="-1">Your receipts</h2>
+    <div class="card hero">
+      <p class="kicker">Blind ballot match</p>
+      <p class="hero-pct"><span id="overall-pct"></span></p>
+      <p id="overall-text"></p>
+      <p id="accuracy-nudge" class="help" hidden></p>
+    </div>
+    <div id="spotlight" class="card spotlight" hidden></div>
+    <div id="receipts-list"></div>
+
+    <section class="card" aria-labelledby="share-title">
+      <h3 id="share-title">Share your scorecard</h3>
+      <p class="help">The image shows your members' match scores and one bill. It does not show your ZIP or any party labels.</p>
+      <img id="card-preview" alt="" width="540" height="540">
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="share-card">Share image</button>
+        <button type="button" class="btn" id="download-card">Download PNG</button>
+        <button type="button" class="btn" id="copy-summary">Copy text summary</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="challenge-title">
+      <h3 id="challenge-title">Challenge a friend</h3>
+      <p>Send a friend the same bills. The code holds only the list of bills, never your votes or where you live.</p>
+      <p class="code-line">Challenge code: <code id="challenge-code"></code></p>
+      <div class="actions">
+        <button type="button" class="btn" id="share-challenge">Share challenge</button>
+        <button type="button" class="btn" id="copy-challenge">Copy challenge link</button>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="button" class="btn" id="more-votes">Vote on more bills</button>
+      <button type="button" class="btn btn-quiet" data-go="zip">Change ZIP</button>
+    </div>
+  </section>
+
+  <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+</main>
+
+<footer class="site-footer">
+  <p>Not affiliated with any government. Data: clerk.house.gov, senate.gov, congress.gov. RepReceipts is free, made by <a href="https://by5.app/?utm_source=repreceipts&amp;utm_medium=web&amp;utm_campaign=web_app" target="_blank" rel="noopener">BY5</a></p>
+  <p>Your votes are saved only in this browser. Nothing is sent anywhere.</p>
+  <p class="footer-links">
+    <a href="https://github.com/wheelereli94-blip/rep-receipts" target="_blank" rel="noopener">Source code on GitHub</a>
+    <a href="privacy.html">Privacy policy</a>
+    <button type="button" class="btn btn-quiet btn-small" id="clear-data">Clear my data</button>
+  </p>
+</footer>
+</body>
+</html>

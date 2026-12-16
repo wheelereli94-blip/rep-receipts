@@ -1,0 +1,14 @@
+{
+  "name": "repreceipts-web",
+  "private": true,
+  "version": "1.0.0",
+  "description": "RepReceipts web app: a static, installable PWA. No dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build:data": "node scripts/build-data.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "start": "python3 -m http.server 8080"
+  },
+  "engines": { "node": ">=20" }
+}
