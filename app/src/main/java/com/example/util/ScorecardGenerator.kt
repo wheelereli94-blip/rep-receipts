@@ -351,7 +351,7 @@ object ScorecardGenerator {
             textSize = 20f
             textAlign = Paint.Align.RIGHT
         }
-        canvas.drawText("github.com/wheelereli94-blip/rep-receipts", SIZE - 76f, 1004f, footerRightPaint)
+        canvas.drawText("rep-receipts.eli-4c5.workers.dev", SIZE - 76f, 1004f, footerRightPaint)
 
         return bitmap
     }

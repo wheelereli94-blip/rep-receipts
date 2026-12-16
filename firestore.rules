@@ -457,7 +457,8 @@ service cloud.firestore {
                          )
                        );
 
-      allow delete: if false;
+      // Users can delete their own profile (in-app "Delete my account").
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
     }
 
     match /users/{userId}/memberships/{groupId} {

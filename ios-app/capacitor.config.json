@@ -1,0 +1,9 @@
+{
+  "appId": "app.by5.repreceipts",
+  "appName": "RepReceipts",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0e111a"
+  }
+}

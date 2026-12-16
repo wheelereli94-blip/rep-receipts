@@ -1,0 +1,214 @@
+name: Android build
+
+# Manual only: GitHub bills Actions minutes on this private repo. Builds normally run on the Mac or in a Claude session.
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name for the release build (e.g. 1.0.1). Leave empty to use 1.0.<run number>.'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Package name used for the builds made here (overrides the AI Studio default).
+  APP_ID: app.by5.repreceipts
+
+jobs:
+  build:
+    name: Test and build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # JDK 21 here (not 17): the Robolectric unit tests run against Android SDK 36,
+      # which Robolectric only supports on Java 21+. The app itself still targets Java 11.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # debug.keystore is not in the repo (it is git-ignored). Make a throwaway one
+      # on the runner only. It is never committed or uploaded.
+      - name: Create throwaway debug keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore -storepass android \
+              -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      # No google-services.json is committed. The app's code needs the
+      # default_web_client_id string that the google-services plugin makes from that
+      # file, so the build cannot compile without one. Use the real config from the
+      # optional GOOGLE_SERVICES_JSON secret if it exists; otherwise use the repo's
+      # placeholder example (all zeros / REPLACE_ME values) on the runner only.
+      # Nothing is committed. With the placeholder, Firebase and Google Sign-In will
+      # not work in the built app.
+      - name: Provide google-services.json (runner only)
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -f app/google-services.json ]; then
+            echo "Using committed app/google-services.json"
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "Using google-services.json from the GOOGLE_SERVICES_JSON secret"
+          else
+            sed "s/com\.aistudio\.repreceipts\.kxvqmr/$APP_ID/" app/google-services.json.example > app/google-services.json
+            echo "::warning::Using placeholder google-services.json. Firebase and Google Sign-In will not work in this build."
+          fi
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug -PappId=$APP_ID --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: rep-receipts-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest -PappId=$APP_ID --stacktrace
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/test-results/
+          if-no-files-found: ignore
+
+  release:
+    name: Build signed release (AAB + APK)
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+    steps:
+      - name: Check for upload key secret
+        id: check
+        run: |
+          if [ -n "$UPLOAD_KEYSTORE_BASE64" ]; then
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::UPLOAD_KEYSTORE_BASE64 secret is not set, so the signed release build is skipped. See BUILD.md."
+          fi
+
+      - if: steps.check.outputs.has_key == 'true'
+        uses: actions/checkout@v4
+
+      - if: steps.check.outputs.has_key == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - if: steps.check.outputs.has_key == 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Work out version
+        if: steps.check.outputs.has_key == 'true'
+        id: version
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version_name }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            NAME="${GITHUB_REF#refs/tags/v}"
+          elif [ -n "$INPUT_VERSION" ]; then
+            NAME="$INPUT_VERSION"
+          else
+            NAME="1.0.${GITHUB_RUN_NUMBER}"
+          fi
+          if ! [[ "$NAME" =~ ^[0-9A-Za-z._-]+$ ]]; then
+            echo "::error::Version name '$NAME' may only use letters, numbers, dots, dashes and underscores."
+            exit 1
+          fi
+          # versionCode must go up with every upload to Play; the run number always does.
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Version name: $NAME, version code: $GITHUB_RUN_NUMBER"
+
+      - name: Provide google-services.json (runner only)
+        if: steps.check.outputs.has_key == 'true'
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -f app/google-services.json ]; then
+            echo "Using committed app/google-services.json"
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+            echo "Using google-services.json from the GOOGLE_SERVICES_JSON secret"
+          else
+            sed "s/com\.aistudio\.repreceipts\.kxvqmr/$APP_ID/" app/google-services.json.example > app/google-services.json
+            echo "::warning::Using placeholder google-services.json. Firebase and Google Sign-In will NOT work in this release build. Add the GOOGLE_SERVICES_JSON secret (see BUILD.md)."
+          fi
+
+      - name: Decode upload keystore
+        if: steps.check.outputs.has_key == 'true'
+        run: |
+          KS="$RUNNER_TEMP/upload-key.jks"
+          echo "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$KS"
+          echo "KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
+
+      - name: Build release AAB and APK
+        if: steps.check.outputs.has_key == 'true'
+        env:
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          ./gradlew bundleRelease assembleRelease \
+            -PappId="$APP_ID" \
+            -PversionCode="$VERSION_CODE" \
+            -PversionName="$VERSION_NAME" \
+            --stacktrace
+
+      - name: Remove keystore from runner
+        if: always() && steps.check.outputs.has_key == 'true'
+        run: rm -f "$RUNNER_TEMP/upload-key.jks"
+
+      - name: Upload release AAB
+        if: steps.check.outputs.has_key == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rep-receipts-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+
+      - name: Upload release APK
+        if: steps.check.outputs.has_key == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rep-receipts-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      # Publishing a GitHub Release is a separate choice for the owner. This workflow
+      # does NOT do it. Example only (would also need `permissions: contents: write`):
+      #
+      # - name: Publish GitHub Release
+      #   if: startsWith(github.ref, 'refs/tags/v')
+      #   env:
+      #     GH_TOKEN: ${{ github.token }}
+      #   run: gh release create "$GITHUB_REF_NAME" app/build/outputs/apk/release/*.apk --generate-notes

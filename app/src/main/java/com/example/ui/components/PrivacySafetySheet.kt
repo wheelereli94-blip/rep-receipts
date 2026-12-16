@@ -72,11 +72,16 @@ import com.example.ui.theme.SafetyOrange
 import com.example.ui.theme.SafetyOrangeContainer
 import com.example.ui.theme.SubtleSlateText
 
+import com.example.data.firebase.AccountDeletionResult
+import com.example.data.firebase.deleteMyAccount
 import com.example.util.SafeUrlValidator
+import androidx.compose.runtime.rememberCoroutineScope
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
+import kotlinx.coroutines.launch
 
-private const val GITHUB_REPO_URL = "https://github.com/wheelereli94-blip/rep-receipts"
-private const val GITHUB_PRIVACY_POLICY_URL = "https://github.com/wheelereli94-blip/rep-receipts/blob/main/PRIVACY_POLICY.md"
-private const val GITHUB_ISSUES_URL = "https://github.com/wheelereli94-blip/rep-receipts/issues"
+private const val PRIVACY_POLICY_URL = "https://rep-receipts.eli-4c5.workers.dev/privacy.html"
+private const val SUPPORT_EMAIL = "info@by5.app"
 
 private enum class SafetyTab(val label: String) {
     OVERVIEW("Safety & Data"),
@@ -98,6 +103,10 @@ fun PrivacySafetySheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var activeTab by remember { mutableStateOf(SafetyTab.OVERVIEW) }
     var confirmReset by remember { mutableStateOf(false) }
+    var confirmDeleteAccount by remember { mutableStateOf(false) }
+    var deletingAccount by remember { mutableStateOf(false) }
+    val signedIn = remember { Firebase.auth.currentUser != null }
+    val scope = rememberCoroutineScope()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -341,29 +350,92 @@ fun PrivacySafetySheet(
                         }
                     }
 
-                    // Open-Source Transparency Links
+                    // Help and account
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AppleSectionHeader(title = "Open-source project")
+                        AppleSectionHeader(title = "Help & account")
                         AppleGroupedCard(containerColor = ElevatedCardHigh) {
                             ExternalLinkRow(
-                                icon = Icons.Rounded.Code,
-                                title = "View Source Code on GitHub",
-                                subtitle = "github.com/wheelereli94-blip/rep-receipts",
-                                tag = "open_github_repo_button",
-                                onClick = {
-                                    openValidatedUrl(context, GITHUB_REPO_URL, onFeedback)
-                                }
-                            )
-                            AppleInsetDivider(startIndent = 52.dp)
-                            ExternalLinkRow(
                                 icon = Icons.Rounded.Policy,
-                                title = "Report a Bug or Security Issue",
-                                subtitle = "Open GitHub Issues & Security Advisories",
-                                tag = "open_github_issues_button",
+                                title = "Contact support",
+                                subtitle = SUPPORT_EMAIL,
+                                tag = "contact_support_button",
                                 onClick = {
-                                    openValidatedUrl(context, GITHUB_ISSUES_URL, onFeedback)
+                                    try {
+                                        context.startActivity(
+                                            Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$SUPPORT_EMAIL"))
+                                                .putExtra(Intent.EXTRA_SUBJECT, "RepReceipts")
+                                        )
+                                    } catch (_: Exception) {
+                                        onFeedback("No e-mail app found. Write to $SUPPORT_EMAIL")
+                                    }
                                 }
                             )
+                        }
+                        if (signedIn) {
+                            Text(
+                                text = "Delete my account removes your Action Hub sign-in, profile, group memberships and RSVPs. Groups, events and posts you published can be deleted in the Action Hub first.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MutedSlateText
+                            )
+                            if (!confirmDeleteAccount) {
+                                Button(
+                                    onClick = { confirmDeleteAccount = true },
+                                    enabled = !deletingAccount,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = CrimsonContainer,
+                                        contentColor = CrimsonMismatch
+                                    ),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .testTag("delete_account_button")
+                                ) {
+                                    Text(if (deletingAccount) "Deleting..." else "Delete my account", style = MaterialTheme.typography.labelLarge)
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Button(
+                                        onClick = { confirmDeleteAccount = false },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = ElevatedCardHigh,
+                                            contentColor = OffWhiteText
+                                        ),
+                                        shape = RoundedCornerShape(13.dp),
+                                        modifier = Modifier.weight(1f).height(46.dp)
+                                    ) {
+                                        Text("Cancel", style = MaterialTheme.typography.labelLarge)
+                                    }
+                                    Button(
+                                        onClick = {
+                                            confirmDeleteAccount = false
+                                            deletingAccount = true
+                                            scope.launch {
+                                                val message = when (val result = deleteMyAccount(context)) {
+                                                    AccountDeletionResult.Deleted -> "Your account was deleted."
+                                                    AccountDeletionResult.NotSignedIn -> "You're not signed in."
+                                                    AccountDeletionResult.NeedsFreshSignIn -> "For your safety, sign out, sign in again, then delete."
+                                                    is AccountDeletionResult.Failed -> result.message
+                                                }
+                                                deletingAccount = false
+                                                onFeedback(message)
+                                                onDismiss()
+                                            }
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = CrimsonMismatch,
+                                            contentColor = OffWhiteText
+                                        ),
+                                        shape = RoundedCornerShape(13.dp),
+                                        modifier = Modifier.weight(1f).height(46.dp).testTag("confirm_delete_account_button")
+                                    ) {
+                                        Text("Delete for good", style = MaterialTheme.typography.labelLarge)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -377,7 +449,7 @@ fun PrivacySafetySheet(
                                 tint = PartyDemocrat,
                                 bg = PartyDemocratContainer,
                                 title = "Independent Civic App",
-                                body = "RepReceipts is an independent, nonpartisan open-source project and is NOT affiliated with, endorsed by, or representing any federal, state, or local government agency."
+                                body = "RepReceipts is an independent, nonpartisan project and is NOT affiliated with, endorsed by, or representing any federal, state, or local government agency."
                             )
                         }
 
@@ -405,13 +477,13 @@ fun PrivacySafetySheet(
                             AppleInsetDivider()
                             PolicyClauseRow(
                                 heading = "5. Deletion & Portability",
-                                body = "You can export or permanently wipe local votes anytime on the Safety & Data tab. Organizers and authors can delete their organizations, events, and updates directly inside the Action Hub."
+                                body = "You can export or permanently wipe local votes anytime on the Safety & Data tab. Organizers and authors can delete their organizations, events, and updates directly inside the Action Hub. Signed-in users can delete their account on the Safety & Data tab."
                             )
                         }
 
                         Button(
                             onClick = {
-                                openValidatedUrl(context, GITHUB_PRIVACY_POLICY_URL, onFeedback)
+                                openValidatedUrl(context, PRIVACY_POLICY_URL, onFeedback)
                             },
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = OffWhiteText,
@@ -443,7 +515,7 @@ fun PrivacySafetySheet(
                                     appendLine("• Blind Vote answers and district lookups stay locally on your device.")
                                     appendLine("• Google Sign-In is optional and used solely for Community Action Hub groups, events, and updates.")
                                     appendLine("• Zero ads, zero ad trackers, HTTPS-only civic data sources, and full user deletion controls.")
-                                    appendLine("• Full policy: $GITHUB_PRIVACY_POLICY_URL")
+                                    appendLine("• Full policy: $PRIVACY_POLICY_URL")
                                 }.trim()
                                 val intent = Intent(Intent.ACTION_SEND).apply {
                                     type = "text/plain"
