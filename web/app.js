@@ -7,6 +7,7 @@ import {
   buildTextSummary, chamberLabel,
 } from "./lib/core.js";
 import { drawScorecard, CARD_SIZE } from "./lib/card.js";
+import { isNativeApp, nativeShareImage, nativeShareText, tapFeedback } from "./lib/native.js";
 
 const STORE_KEY = "repreceipts.web.v1";
 const $ = (id) => document.getElementById(id);
@@ -244,6 +245,7 @@ function formatDate(iso) {
 }
 
 function castVote(choice) {
+  tapFeedback();
   const bill = activeBills()[state.index];
   state.votes[bill.id] = { choice, priority: choice === "SKIP" ? false : $("priority-input").checked };
   saveState();
@@ -407,6 +409,11 @@ async function shareCard() {
   if (!cardBlob) return;
   const file = new File([cardBlob], cardFileName(), { type: "image/png" });
   const text = summaryText();
+  try {
+    if (await nativeShareImage(cardBlob, cardFileName(), "My RepReceipts scorecard", text)) return;
+  } catch {
+    // fall through to the web share below
+  }
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: "My RepReceipts scorecard", text });
@@ -424,6 +431,11 @@ function challengeText() {
 
 async function shareChallenge() {
   const text = challengeText();
+  try {
+    if (await nativeShareText("RepReceipts challenge", text)) return;
+  } catch {
+    // fall through to the web share below
+  }
   if (navigator.share) {
     try {
       await navigator.share({ title: "RepReceipts challenge", text });
@@ -538,6 +550,11 @@ async function init() {
   if (state.challenge.length && state.stateCode) goVote();
   else resume();
 
+  if (isNativeApp()) {
+    // In the iPhone app the share sheet saves images, so the browser-only download button is hidden.
+    $("download-card").hidden = true;
+    $("zip-help").textContent = "Your ZIP is used only on this phone to find your district. It is never sent anywhere.";
+  }
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }

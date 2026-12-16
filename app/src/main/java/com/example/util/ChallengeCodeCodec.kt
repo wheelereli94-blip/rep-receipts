@@ -15,7 +15,7 @@ object ChallengeCodeCodec {
     private const val CODE_PREFIX = "RR-"
     const val DEEP_LINK_SCHEME = "repreceipts"
     const val DEEP_LINK_HOST = "challenge"
-    const val DOWNLOAD_URL = "https://github.com/wheelereli94-blip/rep-receipts"
+    const val DOWNLOAD_URL = "https://rep-receipts.eli-4c5.workers.dev/"
 
     // Stable 1-character token per built-in bill ID (order-independent across app updates)
     private val billIdToToken: Map<String, Char> = mapOf(

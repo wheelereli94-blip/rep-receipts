@@ -36,6 +36,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -44,6 +45,8 @@ body {
   font-family: var(--font);
   font-size: 1rem;
   line-height: 1.55;
+  /* Keep content clear of the iPhone notch and home bar (0 in normal browsers). */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 img { max-width: 100%; height: auto; }
 a { color: var(--accent); text-underline-offset: 0.15em; }
