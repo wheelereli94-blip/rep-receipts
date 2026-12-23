@@ -37,6 +37,10 @@ test("bundled data is complete and consistent", () => {
     const senators = data.members.filter((m) => m.chamber === "senate" && m.state === st.code);
     assert.equal(senators.length, 2, `${st.code} senators`);
   }
+  const seats = data.members.filter((m) => m.chamber === "house").map((m) => `${m.state}-${m.district}`);
+  assert.equal(new Set(seats).size, seats.length, "one member per House seat");
+  assert.ok(seats.length >= 420 && seats.length <= 435, `${seats.length} House members`);
+  assert.match(data.rosterAsOf, /^\d{4}-\d{2}-\d{2}$/);
   for (const b of data.bills) {
     assert.ok(b.title && b.summary && b.billNumber && /^\d{4}-\d{2}-\d{2}$/.test(b.voteDate), b.id);
     assert.ok(b.houseRollCallUrl || b.senateRollCallUrl, `${b.id} has no official roll call`);

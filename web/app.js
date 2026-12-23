@@ -200,7 +200,7 @@ function renderDelegation() {
   note.hidden = !!deleg.house;
   if (!deleg.house) {
     note.replaceChildren(
-      `Your House member for ${districtTag(st.code, state.district)} isn't in this version's bundled roster yet, so only your senators will be scored. `,
+      `Your House member for ${districtTag(st.code, state.district)} isn't in our list, which was last updated ${formatDate(data.rosterAsOf)}. The seat may be vacant. Only your senators will be scored. `,
       extLink("https://www.house.gov/representatives/find-your-representative", "Look up your representative on house.gov"),
       "."
     );

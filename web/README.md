@@ -66,13 +66,20 @@ It reads, from this repo:
 
 - `app/src/main/resources/roll_call_votes.json` (official House Clerk and Senate roll calls)
 - `app/src/main/java/com/example/data/FallbackBillsDataset.kt`
-- `app/src/main/java/com/example/data/FallbackLegislatorsDataset.kt`
+- `web/scripts/roster.json` (every sitting senator and House member)
 - `app/src/main/java/com/example/data/UsStatesCatalog.kt`
 - `app/src/main/java/com/example/data/ZipDistrictResolver.kt`
 
-To include every current member of the House instead of the bundled list, download the
-public-domain `legislators-current.json` from the @unitedstates congress-legislators project
-and run `node scripts/build-data.mjs --roster path/to/legislators-current.json`.
+### Update the members
+
+```sh
+npm run update:roster
+```
+
+This downloads the current list from the public-domain @unitedstates congress-legislators project,
+rewrites `scripts/roster.json` and rebuilds `data/data.json`. Run it after a new Congress is sworn
+in (January 3 of odd years) and after special elections. The script stops without changing anything
+if the list looks incomplete, which can happen for a few days while the source is updated.
 
 After changing any app file, bump `VERSION` in `sw.js` so returning visitors get the update.
 
@@ -93,9 +100,7 @@ After it's live, change the `og:image` meta tag in `index.html` to the full http
 
 ## Known gaps
 
-- The bundled roster has all 100 senators but only 70 of the 435 House members. Elsewhere the app
-  scores your senators and says your House member isn't bundled yet. Rebuilding with `--roster`
-  fixes this.
+- Vacant House seats have no member, so the app scores only the two senators there.
 - 12 bills from the 117th and 118th Congresses. Members who took office later show
   "No recorded vote" on them.
 - The verified ZIP table covers about 50 ZIPs plus Maine's county rules. Other ZIPs in
