@@ -111,7 +111,7 @@ object FallbackBillsDataset {
                 congressSession = "119th Congress · House Roll #286 · Senate Vote #228",
                 summary = "Funds most of the federal government at about 2026 levels through December 11, 2026, avoiding a shutdown on October 1. Extends flood insurance, highway, and veterans programs for the same period and trade benefits for African countries and Haiti through 2028.",
                 argumentFor = "Supporters say it prevents a shutdown, keeps disaster relief and food aid running, and gives Congress time to finish full-year budgets.",
-                argumentAgainst = "Critics of stopgap bills say they put off budget decisions and keep agencies running on last year's priorities instead of setting new ones.",
+                argumentAgainst = "Critics say it kept funding administration policies they oppose, including on Iran and immigration. Others object to stopgap bills because they put off full-year budget decisions.",
                 sponsorNote = "Passed House 370–48 & Senate 90–6",
                 rollCallSummary = "House 370–48 · Senate 90–6",
                 houseRollCallUrl = "https://clerk.house.gov/evs/2026/roll286.xml",
