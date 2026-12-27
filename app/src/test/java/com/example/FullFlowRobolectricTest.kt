@@ -333,9 +333,9 @@ class FullFlowRobolectricTest {
         composeRule.onNodeWithTag("confirm_district_address_button").assertIsDisplayed()
 
         // Verify challenge code deep link decodes cleanly for 5 bills
-        val ids = ChallengeCodeCodec.decodeBillIds("repreceipts://challenge?bills=ABCDE")
+        val ids = ChallengeCodeCodec.decodeBillIds("repreceipts://challenge?bills=MNOPQ")
         assertEquals(5, ids.size)
-        assertEquals("hr_7521", ids.first())
+        assertEquals("s_1353_119", ids.first())
     }
 
     @Test
@@ -354,17 +354,17 @@ class FullFlowRobolectricTest {
             .first { it.bioguideId == "P000597" }
 
         val delegation = listOf(kingWithSuffix, pingree)
-        val bills = FallbackBillsDataset.bills.take(3) // hr_7521, s_2073_kosa (Senate-only), s_4361_border (Senate-only)
-        // User votes NAY on all 3 -> King voted YEA on all 3 (0% match), Pingree voted YEA on hr_7521 and has NO_RECORDED_VOTE on the two Senate bills
-        val votes = mapOf(
-            "hr_7521" to UserVote("hr_7521", VoteChoice.NAY, isHighPriority = true),
-            "s_2073_kosa" to UserVote("s_2073_kosa", VoteChoice.NAY),
-            "s_4361_border" to UserVote("s_4361_border", VoteChoice.NAY)
-        )
+        // King voted YEA on all three. Pingree's votes on the last two are removed, as if only the Senate had voted.
+        val bills = listOf("hr_11270_119", "hr_5334_119", "hr_6500_119")
+            .map { id -> FallbackBillsDataset.bills.first { it.id == id } }
+            .mapIndexed { i, bill ->
+                if (i == 0) bill else bill.copy(recordedVotes = bill.recordedVotes - "P000597")
+            }
+        val votes = bills.associate { it.id to UserVote(it.id, VoteChoice.NAY, isHighPriority = it.id == "hr_11270_119") }
         val results = AlignmentCalculator.calculateAll(delegation, bills, votes)
         val spotlight = AlignmentCalculator.findBiggestOverallMismatch(results)
 
-        // Confirm Pingree's score only counted hr_7521 (2 weighted pts) and NOT the 2 Senate-only bills
+        // Confirm Pingree's score only counted H.R. 11270 (2 weighted pts) and NOT the 2 bills without a recorded vote
         val pingreeResult = results.first { it.rep.bioguideId == "P000597" }
         assertEquals(0, pingreeResult.matchedCount)
         assertEquals(1, pingreeResult.mismatchedCount)
@@ -418,13 +418,13 @@ class FullFlowRobolectricTest {
         composeRule.onNodeWithText("Contact Sen. King").assertIsDisplayed()
         composeRule.onNodeWithText("Sen. Jr.", substring = true).assertDoesNotExist()
 
-        // Vote Record audit card must show "King" (never "Jr.") and "No recorded vote" for Pingree on Senate-only S. 2073
+        // Vote Record audit card must show "King" (never "Jr.") and "No recorded vote" for Pingree on H.R. 5334
         composeRule.onNodeWithTag("receipts_lazy_column")
-            .performScrollToNode(androidx.compose.ui.test.hasText("S. 2073"))
-        composeRule.onNodeWithTag("audit_cell_s_2073_kosa_P000597", useUnmergedTree = true)
+            .performScrollToNode(androidx.compose.ui.test.hasText("H.R. 5334"))
+        composeRule.onNodeWithTag("audit_cell_hr_5334_119_P000597", useUnmergedTree = true)
             .assertIsDisplayed()
         assertTrue(
-            "Expected at least one 'No recorded vote' cell rendered for Senate-only bills",
+            "Expected at least one 'No recorded vote' cell for Pingree",
             composeRule.onAllNodesWithText("No recorded vote", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         )

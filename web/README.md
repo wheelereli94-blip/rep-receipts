@@ -81,6 +81,36 @@ rewrites `scripts/roster.json` and rebuilds `data/data.json`. Run it after a new
 in (January 3 of odd years) and after special elections. The script stops without changing anything
 if the list looks incomplete, which can happen for a few days while the source is updated.
 
+### Update the bills
+
+The app shows the **12 most recent bills that both the House and the Senate passed in a recorded
+vote**, newest first. That rule is the only thing that decides which bills appear. Topic, margin, and
+how any member or party voted play no part. Nominations, resolutions, procedural votes and bills
+passed by voice vote or unanimous consent are left out, because they are not bills or have no
+member-by-member record in both chambers.
+
+```sh
+npm run update:votes
+```
+
+This reads the official House Clerk and Senate roll calls, checks each member list against the
+official tally, and rewrites `scripts/selected-bills.json` and the Android `roll_call_votes.json`.
+For each newly picked bill, then:
+
+1. Write its title, summary and the case for and against in `FallbackBillsDataset.kt`. Describe what
+   the final text does, because the official title can be left over from an unrelated bill. Name no
+   party or member, and give both sides similar space.
+2. Give it an unused letter in `ChallengeCodeCodec.kt` and `lib/core.js`. Letters A to L belonged to
+   the first 12 bills, so reuse those last.
+3. Update the bill IDs in the tests that name them, then run `npm run build:data` and `npm test`,
+   which fails if the text, order, dates, tallies or letters don't match.
+
+### When a new Congress starts (January 3 of odd years)
+
+Run `npm run update:roster` once the source lists the new members. Until the new Congress passes
+bills, the 12 bills stay the same, and new members correctly show "No recorded vote". Run
+`npm run update:votes` every month or so after that.
+
 After changing any app file, bump `VERSION` in `sw.js` so returning visitors get the update.
 
 ## Hosting it for free (owner's step)
@@ -101,8 +131,8 @@ After it's live, change the `og:image` meta tag in `index.html` to the full http
 ## Known gaps
 
 - Vacant House seats have no member, so the app scores only the two senators there.
-- 12 bills from the 117th and 118th Congresses. Members who took office later show
-  "No recorded vote" on them.
+- Only 12 bills. Members who took office after a vote show "No recorded vote" on it.
+- The bill summaries are written by hand from public sources, so read them before each release.
 - The verified ZIP table covers about 50 ZIPs plus Maine's county rules. Other ZIPs in
   multi-district states ask the user to pick a district (with a link to house.gov's lookup).
   Washington, D.C. and U.S. territories are not supported.

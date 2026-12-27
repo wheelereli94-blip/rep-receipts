@@ -1,0 +1,242 @@
+[
+  {
+    "id": "s_1353_119",
+    "billNumber": "S. 1353",
+    "congress": 119,
+    "voteDate": "2026-12-20",
+    "house": {
+      "roll": 365,
+      "date": "2026-12-16",
+      "yea": 333,
+      "nay": 88,
+      "url": "https://clerk.house.gov/evs/2026/roll365.xml"
+    },
+    "senate": {
+      "roll": 339,
+      "date": "2026-12-20",
+      "yea": 73,
+      "nay": 25,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00339.xml"
+    }
+  },
+  {
+    "id": "s_4668_119",
+    "billNumber": "S. 4668",
+    "congress": 119,
+    "voteDate": "2026-12-20",
+    "house": {
+      "roll": 364,
+      "date": "2026-12-15",
+      "yea": 218,
+      "nay": 205,
+      "url": "https://clerk.house.gov/evs/2026/roll364.xml"
+    },
+    "senate": {
+      "roll": 333,
+      "date": "2026-12-20",
+      "yea": 71,
+      "nay": 27,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00333.xml"
+    }
+  },
+  {
+    "id": "hr_11270_119",
+    "billNumber": "H.R. 11270",
+    "congress": 119,
+    "voteDate": "2026-12-18",
+    "house": {
+      "roll": 355,
+      "date": "2026-12-11",
+      "yea": 376,
+      "nay": 43,
+      "url": "https://clerk.house.gov/evs/2026/roll355.xml"
+    },
+    "senate": {
+      "roll": 317,
+      "date": "2026-12-18",
+      "yea": 88,
+      "nay": 9,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00317.xml"
+    }
+  },
+  {
+    "id": "hr_2347_119",
+    "billNumber": "H.R. 2347",
+    "congress": 119,
+    "voteDate": "2026-12-01",
+    "house": {
+      "roll": 332,
+      "date": "2026-12-01",
+      "yea": 249,
+      "nay": 176,
+      "url": "https://clerk.house.gov/evs/2026/roll332.xml"
+    },
+    "senate": {
+      "roll": 270,
+      "date": "2026-11-19",
+      "yea": 62,
+      "nay": 33,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00270.xml"
+    }
+  },
+  {
+    "id": "hr_5334_119",
+    "billNumber": "H.R. 5334",
+    "congress": 119,
+    "voteDate": "2026-09-16",
+    "house": {
+      "roll": 308,
+      "date": "2026-09-16",
+      "yea": 262,
+      "nay": 159,
+      "url": "https://clerk.house.gov/evs/2026/roll308.xml"
+    },
+    "senate": {
+      "roll": 224,
+      "date": "2026-08-07",
+      "yea": 86,
+      "nay": 11,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00224.xml"
+    }
+  },
+  {
+    "id": "hr_6500_119",
+    "billNumber": "H.R. 6500",
+    "congress": 119,
+    "voteDate": "2026-09-01",
+    "house": {
+      "roll": 286,
+      "date": "2026-09-01",
+      "yea": 370,
+      "nay": 48,
+      "url": "https://clerk.house.gov/evs/2026/roll286.xml"
+    },
+    "senate": {
+      "roll": 228,
+      "date": "2026-08-08",
+      "yea": 90,
+      "nay": 6,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00228.xml"
+    }
+  },
+  {
+    "id": "hr_6644_119",
+    "billNumber": "H.R. 6644",
+    "congress": 119,
+    "voteDate": "2026-06-23",
+    "house": {
+      "roll": 224,
+      "date": "2026-06-23",
+      "yea": 358,
+      "nay": 32,
+      "url": "https://clerk.house.gov/evs/2026/roll224.xml"
+    },
+    "senate": {
+      "roll": 182,
+      "date": "2026-06-22",
+      "yea": 85,
+      "nay": 5,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00182.xml"
+    }
+  },
+  {
+    "id": "s_2_119",
+    "billNumber": "S. 2",
+    "congress": 119,
+    "voteDate": "2026-06-09",
+    "house": {
+      "roll": 214,
+      "date": "2026-06-09",
+      "yea": 214,
+      "nay": 212,
+      "url": "https://clerk.house.gov/evs/2026/roll214.xml"
+    },
+    "senate": {
+      "roll": 163,
+      "date": "2026-06-05",
+      "yea": 52,
+      "nay": 47,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00163.xml"
+    }
+  },
+  {
+    "id": "hr_7148_119",
+    "billNumber": "H.R. 7148",
+    "congress": 119,
+    "voteDate": "2026-02-03",
+    "house": {
+      "roll": 53,
+      "date": "2026-02-03",
+      "yea": 217,
+      "nay": 214,
+      "url": "https://clerk.house.gov/evs/2026/roll053.xml"
+    },
+    "senate": {
+      "roll": 20,
+      "date": "2026-01-30",
+      "yea": 71,
+      "nay": 29,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00020.xml"
+    }
+  },
+  {
+    "id": "hr_6938_119",
+    "billNumber": "H.R. 6938",
+    "congress": 119,
+    "voteDate": "2026-01-15",
+    "house": {
+      "roll": 7,
+      "date": "2026-01-08",
+      "yea": 397,
+      "nay": 28,
+      "url": "https://clerk.house.gov/evs/2026/roll007.xml"
+    },
+    "senate": {
+      "roll": 11,
+      "date": "2026-01-15",
+      "yea": 82,
+      "nay": 15,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00011.xml"
+    }
+  },
+  {
+    "id": "s_1071_119",
+    "billNumber": "S. 1071",
+    "congress": 119,
+    "voteDate": "2025-12-17",
+    "house": {
+      "roll": 320,
+      "date": "2025-12-10",
+      "yea": 312,
+      "nay": 112,
+      "url": "https://clerk.house.gov/evs/2025/roll320.xml"
+    },
+    "senate": {
+      "roll": 648,
+      "date": "2025-12-17",
+      "yea": 77,
+      "nay": 20,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00648.xml"
+    }
+  },
+  {
+    "id": "hr_5371_119",
+    "billNumber": "H.R. 5371",
+    "congress": 119,
+    "voteDate": "2025-11-12",
+    "house": {
+      "roll": 285,
+      "date": "2025-11-12",
+      "yea": 222,
+      "nay": 209,
+      "url": "https://clerk.house.gov/evs/2025/roll285.xml"
+    },
+    "senate": {
+      "roll": 618,
+      "date": "2025-11-10",
+      "yea": 60,
+      "nay": 40,
+      "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00618.xml"
+    }
+  }
+]

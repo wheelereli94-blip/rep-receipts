@@ -17,20 +17,22 @@ object ChallengeCodeCodec {
     const val DEEP_LINK_HOST = "challenge"
     const val DOWNLOAD_URL = "https://rep-receipts.eli-4c5.workers.dev/"
 
-    // Stable 1-character token per built-in bill ID (order-independent across app updates)
+    // Stable 1-character token per built-in bill ID (order-independent across app updates).
+    // A to L belonged to the first 12 bills, which were replaced in December 2026. An old code must
+    // never open a different bill, so give a new bill an unused letter before reusing a retired one.
     private val billIdToToken: Map<String, Char> = mapOf(
-        "hr_7521" to 'A',
-        "s_2073_kosa" to 'B',
-        "s_4361_border" to 'C',
-        "hr_3935_faa" to 'D',
-        "hr_7888" to 'E',
-        "hr_9495" to 'F',
-        "hr_8070_ndaa" to 'G',
-        "hr_7024" to 'H',
-        "hr_5378" to 'I',
-        "hr_2670_ndaa_bipartisan" to 'J',
-        "hr_1_energy" to 'K',
-        "hr_5376_ira_health" to 'L'
+        "s_1353_119" to 'M',
+        "s_4668_119" to 'N',
+        "hr_11270_119" to 'O',
+        "hr_2347_119" to 'P',
+        "hr_5334_119" to 'Q',
+        "hr_6500_119" to 'R',
+        "hr_6644_119" to 'S',
+        "s_2_119" to 'T',
+        "hr_7148_119" to 'U',
+        "hr_6938_119" to 'V',
+        "s_1071_119" to 'W',
+        "hr_5371_119" to 'X'
     )
 
     private val tokenToBillId: Map<Char, String> =

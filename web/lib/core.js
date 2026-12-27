@@ -212,19 +212,20 @@ export const CODE_PREFIX = "RR-";
 export const DEEP_LINK_SCHEME = "repreceipts";
 export const DEEP_LINK_HOST = "challenge";
 
+// A to L belonged to the first 12 bills. Keep in step with ChallengeCodeCodec.kt.
 export const BILL_TOKENS = Object.freeze({
-  hr_7521: "A",
-  s_2073_kosa: "B",
-  s_4361_border: "C",
-  hr_3935_faa: "D",
-  hr_7888: "E",
-  hr_9495: "F",
-  hr_8070_ndaa: "G",
-  hr_7024: "H",
-  hr_5378: "I",
-  hr_2670_ndaa_bipartisan: "J",
-  hr_1_energy: "K",
-  hr_5376_ira_health: "L",
+  s_1353_119: "M",
+  s_4668_119: "N",
+  hr_11270_119: "O",
+  hr_2347_119: "P",
+  hr_5334_119: "Q",
+  hr_6500_119: "R",
+  hr_6644_119: "S",
+  s_2_119: "T",
+  hr_7148_119: "U",
+  hr_6938_119: "V",
+  s_1071_119: "W",
+  hr_5371_119: "X",
 });
 const TOKEN_TO_BILL = Object.freeze(Object.fromEntries(Object.entries(BILL_TOKENS).map(([id, t]) => [t, id])));
 
