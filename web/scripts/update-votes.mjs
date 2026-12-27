@@ -59,6 +59,8 @@ const billNumber = (s) => {
 const congressOf = (year) => Math.floor((year - 1789) / 2) + 1;
 
 const HOUSE_PASSAGE = /^On (Passage|Motion to Suspend the Rules and (Pass|Concur)|Motion to Concur|Agreeing to the Conference Report)/i;
+// The House can also pass a bill's final text by agreeing to a resolution that names the bill.
+const HOUSE_CONCURRENCE = /^Providing for the concurrence by the House in the Senate amendments? to (H\.R\. \d+|S\. \d+)/i;
 const passed = (result) => /^(Bill )?(Passed|Agreed to)|Agreed to$/i.test(result);
 
 async function houseVotes(year) {
@@ -75,8 +77,11 @@ async function houseVotes(year) {
   for (let start = 1; ; start += 6) {
     const batch = await Promise.all([0, 1, 2, 3, 4, 5].map((i) => load(start + i)));
     for (const roll of batch.filter(Boolean)) {
-      const number = billNumber(tag(roll.xml, "legis-num"));
-      if (!number || !HOUSE_PASSAGE.test(tag(roll.xml, "vote-question")) || !passed(tag(roll.xml, "vote-result"))) continue;
+      const question = tag(roll.xml, "vote-question");
+      const concurrence = /^On (Motion to Suspend the Rules and Agree|Agreeing to the Resolution)/i.test(question)
+        && HOUSE_CONCURRENCE.exec(tag(roll.xml, "vote-desc"));
+      const number = concurrence ? concurrence[1] : HOUSE_PASSAGE.test(question) && billNumber(tag(roll.xml, "legis-num"));
+      if (!number || !passed(tag(roll.xml, "vote-result"))) continue;
       const totals = tag(roll.xml, "totals-by-vote") && /<totals-by-vote>[\s\S]*?<\/totals-by-vote>/.exec(roll.xml)[0];
       votes.push({
         bill: number, date: isoDate(tag(roll.xml, "action-date").replace(/-/g, " ")), roll: roll.n, url: roll.url,

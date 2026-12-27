@@ -24,15 +24,15 @@ object ChallengeCodeCodec {
         "s_1353_119" to 'M',
         "s_4668_119" to 'N',
         "hr_11270_119" to 'O',
-        "hr_2347_119" to 'P',
-        "hr_5334_119" to 'Q',
-        "hr_6500_119" to 'R',
-        "hr_6644_119" to 'S',
-        "s_2_119" to 'T',
-        "hr_7148_119" to 'U',
-        "hr_6938_119" to 'V',
-        "s_1071_119" to 'W',
-        "hr_5371_119" to 'X'
+        "hr_1520_119" to 'P',
+        "hr_2347_119" to 'Q',
+        "hr_5334_119" to 'R',
+        "hr_6500_119" to 'S',
+        "hr_6644_119" to 'T',
+        "s_2_119" to 'U',
+        "hr_7148_119" to 'V',
+        "hr_6938_119" to 'W',
+        "s_1071_119" to 'X'
     )
 
     private val tokenToBillId: Map<Char, String> =

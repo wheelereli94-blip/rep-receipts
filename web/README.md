@@ -87,7 +87,8 @@ The app shows the **12 most recent bills that both the House and the Senate pass
 vote**, newest first. That rule is the only thing that decides which bills appear. Topic, margin, and
 how any member or party voted play no part. Nominations, resolutions, procedural votes and bills
 passed by voice vote or unanimous consent are left out, because they are not bills or have no
-member-by-member record in both chambers.
+member-by-member record in both chambers. A House resolution counts only when it
+passes the final text of a bill.
 
 ```sh
 npm run update:votes

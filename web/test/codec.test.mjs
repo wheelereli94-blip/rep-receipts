@@ -33,7 +33,7 @@ test("every bundled bill has a token", () => {
 });
 
 test("codes made on the web decode with the Android rules", () => {
-  const picks = [["s_1353_119", "hr_6500_119", "s_4668_119"], ALL, ["hr_5371_119"], ["s_1071_119", "s_2_119", "hr_7148_119", "hr_5334_119"]];
+  const picks = [["s_1353_119", "hr_6500_119", "s_4668_119"], ALL, ["hr_1520_119"], ["s_1071_119", "s_2_119", "hr_7148_119", "hr_5334_119"]];
   for (const ids of picks) {
     const code = encodeCode(ids, ALL);
     assert.match(code, /^RR-[M-X]+$/);
@@ -46,7 +46,7 @@ test("codes made on the web decode with the Android rules", () => {
 });
 
 test("encode keeps order, drops duplicates and unknown IDs", () => {
-  assert.equal(encodeCode(["hr_6500_119", "s_1353_119", "hr_6500_119", "nope"], ALL), "RR-RM");
+  assert.equal(encodeCode(["hr_6500_119", "s_1353_119", "hr_6500_119", "nope"], ALL), "RR-SM");
 });
 
 test("empty input falls back to the first five bills, like the app", () => {
@@ -58,8 +58,8 @@ test("decoder accepts every form the Android app accepts", () => {
   assert.deepEqual(decodeBillIds("RR-MNO"), ["s_1353_119", "s_4668_119", "hr_11270_119"]);
   assert.deepEqual(decodeBillIds("rr-mno"), ["s_1353_119", "s_4668_119", "hr_11270_119"]);
   assert.deepEqual(decodeBillIds("mno"), ["s_1353_119", "s_4668_119", "hr_11270_119"]);
-  assert.deepEqual(decodeBillIds("repreceipts://challenge?bills=XW"), ["hr_5371_119", "s_1071_119"]);
-  assert.deepEqual(decodeBillIds("Hey! Challenge code: RR-RMR try it"), ["hr_6500_119", "s_1353_119"]);
+  assert.deepEqual(decodeBillIds("repreceipts://challenge?bills=XW"), ["s_1071_119", "hr_6938_119"]);
+  assert.deepEqual(decodeBillIds("Hey! Challenge code: RR-SMS try it"), ["hr_6500_119", "s_1353_119"]);
   assert.deepEqual(decodeBillIds("RR-MZZN"), ["s_1353_119", "s_4668_119"]);
   for (const bad of ["", "   ", null, undefined, "12345", "bills=123", "RR-", "hello world", "RR-ABCDEFGHIJKL"]) {
     assert.deepEqual(decodeBillIds(bad), [], String(bad));
@@ -68,7 +68,7 @@ test("decoder accepts every form the Android app accepts", () => {
 
 test("share text never contains votes", () => {
   const text = buildChallengeShareText(["s_1353_119", "hr_6500_119", "s_4668_119"], data.bills, "https://example.org/");
-  assert.match(text, /Challenge code: RR-MRN/);
-  assert.match(text, /https:\/\/example\.org\/\?bills=MRN/);
+  assert.match(text, /Challenge code: RR-MSN/);
+  assert.match(text, /https:\/\/example\.org\/\?bills=MSN/);
   assert.doesNotMatch(text, /\b(Yea|Nay)\b/);
 });

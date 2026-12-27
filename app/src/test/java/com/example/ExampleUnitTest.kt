@@ -122,7 +122,7 @@ class ExampleUnitTest {
         val bills = FallbackBillsDataset.bills
         // web/test checks the same list against web/scripts/selected-bills.json, the script's own picks.
         assertEquals(
-            listOf("s_1353_119", "s_4668_119", "hr_11270_119", "hr_2347_119", "hr_5334_119"),
+            listOf("s_1353_119", "s_4668_119", "hr_11270_119", "hr_1520_119", "hr_2347_119"),
             bills.take(5).map { it.id }
         )
 
@@ -144,7 +144,7 @@ class ExampleUnitTest {
 
     @Test
     fun `challenge code codec encodes bill IDs only and round-trips codes and deep links`() {
-        val sampleBills = listOf("s_1353_119", "s_4668_119", "hr_11270_119", "hr_2347_119", "hr_5334_119")
+        val sampleBills = listOf("s_1353_119", "s_4668_119", "hr_11270_119", "hr_1520_119", "hr_2347_119")
         val code = com.example.util.ChallengeCodeCodec.encodeCode(sampleBills)
         assertEquals("RR-MNOPQ", code)
 

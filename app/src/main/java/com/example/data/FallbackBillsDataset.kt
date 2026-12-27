@@ -71,6 +71,22 @@ object FallbackBillsDataset {
                 recordedVotes = bundledRecordedVotes["hr_11270_119"].orEmpty()
             ),
             BillRecord(
+                id = "hr_1520_119",
+                billNumber = "H.R. 1520",
+                shortTitle = "Stopgap Government Funding (Winter 2026)",
+                category = BillCategory.TAXES_ECONOMY,
+                voteDate = "Dec 11, 2026",
+                congressSession = "119th Congress · House Roll #343 · Senate Vote #305",
+                summary = "Keeps most of the federal government running at about 2026 levels through March 19, 2027, and gives veterans programs, military construction, and Congress's own offices full-year funding. Extends flood insurance, highway, and community health center programs.",
+                argumentFor = "Supporters say it prevents a shutdown, fully funds veterans' health care and benefits, and gives Congress time to finish the remaining budgets.",
+                argumentAgainst = "Critics say it puts no limits on funding for the war with Iran, or that it waives a budget rule meant to hold down deficits.",
+                sponsorNote = "Passed House 344–74 & Senate 82–14",
+                rollCallSummary = "House 344–74 · Senate 82–14",
+                houseRollCallUrl = "https://clerk.house.gov/evs/2026/roll343.xml",
+                senateRollCallUrl = "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.xml",
+                recordedVotes = bundledRecordedVotes["hr_1520_119"].orEmpty()
+            ),
+            BillRecord(
                 id = "hr_2347_119",
                 billNumber = "H.R. 2347",
                 shortTitle = "Energy & Infrastructure Permitting Overhaul (BAAJA)",
@@ -197,22 +213,6 @@ object FallbackBillsDataset {
                 houseRollCallUrl = "https://clerk.house.gov/evs/2025/roll320.xml",
                 senateRollCallUrl = "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00648.xml",
                 recordedVotes = bundledRecordedVotes["s_1071_119"].orEmpty()
-            ),
-            BillRecord(
-                id = "hr_5371_119",
-                billNumber = "H.R. 5371",
-                shortTitle = "Funding Bill That Ended the 2025 Shutdown",
-                category = BillCategory.TAXES_ECONOMY,
-                voteDate = "Nov 12, 2025",
-                congressSession = "119th Congress · House Roll #285 · Senate Vote #618",
-                summary = "Reopened the federal government after a 43-day shutdown by funding most agencies through January 30, 2026. Funded food aid (SNAP), farm, and veterans programs through September 2026, and reversed federal layoffs made during the shutdown. Did not extend expiring health insurance subsidies.",
-                argumentFor = "Supporters say it ended the harm of a long shutdown, restored paychecks and food aid, and left time to negotiate other issues.",
-                argumentAgainst = "Critics say it should have extended the health insurance subsidies, because premiums would rise for many people when they expired.",
-                sponsorNote = "Passed House 222–209 & Senate 60–40",
-                rollCallSummary = "House 222–209 · Senate 60–40",
-                houseRollCallUrl = "https://clerk.house.gov/evs/2025/roll285.xml",
-                senateRollCallUrl = "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1191/vote_119_1_00618.xml",
-                recordedVotes = bundledRecordedVotes["hr_5371_119"].orEmpty()
             )
         )
     }
