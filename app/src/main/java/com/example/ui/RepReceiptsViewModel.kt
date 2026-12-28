@@ -542,7 +542,8 @@ class RepReceiptsViewModel(application: Application) : AndroidViewModel(applicat
             currentState.currentCardIndex
         }
 
-        _uiState.update { it.copy(currentCardIndex = nextIndex) }
+        // Keep votes in memory right away so a fast next vote can't overwrite this one before the save finishes.
+        _uiState.update { it.copy(currentCardIndex = nextIndex, votes = updatedMap) }
 
         val billCategory = currentState.bills.firstOrNull { it.id == billId }?.category?.label ?: "General"
         val newSubstantiveCount = updatedMap.values.count { it.choice == VoteChoice.YEA || it.choice == VoteChoice.NAY }
@@ -569,6 +570,7 @@ class RepReceiptsViewModel(application: Application) : AndroidViewModel(applicat
         val updatedMap = currentState.votes.toMutableMap().apply {
             put(billId, updatedVote)
         }
+        _uiState.update { it.copy(votes = updatedMap) }
         viewModelScope.launch {
             localStore.saveVotes(updatedMap)
         }

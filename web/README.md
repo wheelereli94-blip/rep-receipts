@@ -1,0 +1,108 @@
+# RepReceipts web app
+
+A static, installable web version (PWA) of RepReceipts' core flow:
+
+1. Enter a ZIP code. The app finds your state, House district and senators from bundled data.
+   Split or unverified ZIPs ask you to pick your district, like the Android app.
+2. Vote Yea, Nay or Skip on real bills, one at a time, without seeing how anyone voted.
+   You can mark a bill as high priority so it counts double.
+3. After 3 Yea/Nay votes, reveal your receipts: how your own members voted on each bill,
+   their agreement score, and the biggest split.
+4. Share a 1080x1080 scorecard image (Web Share or PNG download), copy a text summary,
+   or send a friend challenge code that works with the Android app's code format.
+
+Votes are kept in `localStorage` only. There are no accounts, cookies, analytics, trackers or
+external requests: the page loads only its own files (enforced by a Content Security Policy).
+"Clear my data" in the footer removes everything.
+
+No framework and no runtime dependencies: plain HTML, CSS and JavaScript modules.
+
+## Files
+
+| Path | What it is |
+| --- | --- |
+| `index.html`, `app.js`, `styles.css` | The app |
+| `lib/core.js` | Pure logic: ZIP lookup, scoring, member short names, challenge codec, share text |
+| `lib/card.js` | Draws the share card on a canvas |
+| `data/data.json` | Generated data (bills, members, votes, states, ZIP table). Do not edit by hand |
+| `scripts/build-data.mjs` | Builds `data/data.json` from the Android app's data files in this repo |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Offline support and install |
+| `privacy.html` | Privacy notice for the web app |
+| `test/` | `node --test` tests |
+
+## Run it locally
+
+Any static file server works. From this `web/` folder:
+
+```sh
+python3 -m http.server 8080
+# then open http://localhost:8080
+```
+
+(Opening `index.html` straight from disk won't work, because browsers block module scripts and
+`fetch` on `file://` pages.)
+
+## Test
+
+Needs Node 20 or newer. No packages to install.
+
+```sh
+npm test
+```
+
+The tests cover ZIP lookup (verified ZIPs, split ZIPs, Maine's county rules, at-large states,
+unsupported ZIPs), scoring (weights, skips, no-recorded-vote, overall score, biggest split),
+the challenge codec (it reads the token table and patterns from the Android
+`ChallengeCodeCodec.kt` and checks that codes made on the web decode with the same rules),
+member short names, and data integrity (no phone numbers or party labels bundled).
+
+## Rebuild the data
+
+```sh
+npm run build:data
+```
+
+It reads, from this repo:
+
+- `app/src/main/resources/roll_call_votes.json` (official House Clerk and Senate roll calls)
+- `app/src/main/java/com/example/data/FallbackBillsDataset.kt`
+- `app/src/main/java/com/example/data/FallbackLegislatorsDataset.kt`
+- `app/src/main/java/com/example/data/UsStatesCatalog.kt`
+- `app/src/main/java/com/example/data/ZipDistrictResolver.kt`
+
+To include every current member of the House instead of the bundled list, download the
+public-domain `legislators-current.json` from the @unitedstates congress-legislators project
+and run `node scripts/build-data.mjs --roster path/to/legislators-current.json`.
+
+After changing any app file, bump `VERSION` in `sw.js` so returning visitors get the update.
+
+## Hosting it for free (owner's step)
+
+Nothing has been deployed. These steps are for the repo owner to do when ready.
+
+**Cloudflare Pages (simplest):** in the Cloudflare dashboard, create a Pages project connected to
+this GitHub repo, choose the branch to publish, leave the build command empty and set the build
+output directory to `web`.
+
+**GitHub Pages:** Pages can only publish a branch's root or its `/docs` folder, so either copy
+`web/` into the folder you publish, or add a GitHub Actions Pages workflow that uploads `web/` as
+the site. Then turn on Pages under the repo's Settings > Pages.
+
+After it's live, change the `og:image` meta tag in `index.html` to the full https address of
+`icons/icon-512.png` (social sites need an absolute URL), and add a `<link rel="canonical">`.
+
+## Known gaps
+
+- The bundled roster has all 100 senators but only 70 of the 435 House members. Elsewhere the app
+  scores your senators and says your House member isn't bundled yet. Rebuilding with `--roster`
+  fixes this.
+- 12 bills from the 117th and 118th Congresses. Members who took office later show
+  "No recorded vote" on them.
+- The verified ZIP table covers about 50 ZIPs plus Maine's county rules. Other ZIPs in
+  multi-district states ask the user to pick a district (with a link to house.gov's lookup).
+  Washington, D.C. and U.S. territories are not supported.
+- Party labels are intentionally not shown anywhere.
+- Tested with `node --test` and a scripted DOM run of the full flow. It has not been checked by
+  hand in real browsers or with a screen reader yet.
+- Sharing an image needs a browser that supports sharing files (most phones). Others download
+  the PNG instead.

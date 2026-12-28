@@ -1,0 +1,7 @@
+// Hosting on Cloudflare (free): the RepReceipts web app, privacy policy and account deletion page.
+// Static files only, no build step. Live at https://rep-receipts.eli-4c5.workers.dev/ after the first deploy.
+{
+  "name": "rep-receipts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./web", "html_handling": "auto-trailing-slash" }
+}

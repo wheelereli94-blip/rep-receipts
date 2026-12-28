@@ -13,11 +13,13 @@ android {
   compileSdk { version = release(36) { minorApiLevel = 1 } }
 
   defaultConfig {
-    applicationId = "com.aistudio.repreceipts.kxvqmr"
+    // Optional overrides for CI builds (e.g. -PappId=... -PversionCode=... -PversionName=...).
+    // Without them the defaults below are used, so AI Studio builds are unchanged.
+    applicationId = (project.findProperty("appId") as String?) ?: "com.aistudio.repreceipts.kxvqmr"
     minSdk = 24
     targetSdk = 36
-    versionCode = 1
-    versionName = "1.0"
+    versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 1
+    versionName = (project.findProperty("versionName") as String?) ?: "1.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     manifestPlaceholders["MAPS_API_KEY"] = "OPTIONAL_MAPS_API_KEY"

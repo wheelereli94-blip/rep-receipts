@@ -186,7 +186,7 @@ class ExampleUnitTest {
         assertTrue(summary.contains("My reps matched my blind ballot "))
         assertTrue(summary.contains("What's yours?"))
         assertTrue(summary.contains("Vote blind. Check the receipts."))
-        assertTrue(summary.contains("github.com/wheelereli94-blip/rep-receipts"))
+        assertTrue(summary.contains("rep-receipts.eli-4c5.workers.dev"))
         org.junit.Assert.assertFalse("Share summary must never include party label (D)", summary.contains("(D)"))
         org.junit.Assert.assertFalse("Share summary must never include party label (R)", summary.contains("(R)"))
         org.junit.Assert.assertFalse("Share summary must never include party label (I)", summary.contains("(I)"))

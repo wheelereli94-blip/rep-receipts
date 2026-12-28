@@ -141,7 +141,7 @@ object EventReminderManager {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_notify)
             .setContentTitle("Reminder saved: ${event.title}")
             .setContentText("${event.dateLabel} · ${event.locationName}")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -196,7 +196,7 @@ class EventReminderReceiver : BroadcastReceiver() {
         )
 
         val notification = NotificationCompat.Builder(context, EventReminderManager.CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_notify)
             .setContentTitle(title)
             .setContentText(subtitle)
             .setStyle(NotificationCompat.BigTextStyle().bigText(subtitle))
