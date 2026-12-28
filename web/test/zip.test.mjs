@@ -54,12 +54,14 @@ test("DC and territories are reported as unsupported", () => {
   assert.deepEqual(resolveZip(data, "00901"), { ok: false, reason: "unsupported" });
 });
 
-test("delegation has two senators and the House member when bundled", () => {
+test("delegation has two senators and the House member unless the seat is vacant", () => {
   const d = delegationFor(data, "ME", 1);
   assert.equal(d.senators.length, 2);
   assert.equal(d.house?.id, "P000597");
   assert.equal(d.members.length, 3);
-  const missing = delegationFor(data, "CA", 1);
+  // A vacant seat has no member: only the senators are left.
+  const withVacancy = { ...data, members: data.members.filter((m) => m.id !== "P000597") };
+  const missing = delegationFor(withVacancy, "ME", 1);
   assert.equal(missing.house, null);
   assert.equal(missing.members.length, 2);
 });

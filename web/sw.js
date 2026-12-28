@@ -1,6 +1,6 @@
 // Offline support: cache this site's own files. Never touches any other origin.
 // Bump VERSION when files change so returning visitors get the new copy.
-const VERSION = "rr-web-v1";
+const VERSION = "rr-web-v2";
 const SHELL = [
   "./",
   "index.html",

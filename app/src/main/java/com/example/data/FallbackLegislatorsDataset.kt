@@ -155,10 +155,14 @@ object FallbackLegislatorsDataset {
         sen("C001096", "Kevin Cramer", Party.REPUBLICAN, "ND", "(202) 224-2043", "cramer"),
         // OH
         sen("M001242", "Bernie Moreno", Party.REPUBLICAN, "OH", "(202) 224-2315", "moreno"),
-        sen("H001104", "Jon Husted", Party.REPUBLICAN, "OH", "(202) 224-3353", "husted"),
+        // No Senate office page or direct line in the roster source yet: Capitol switchboard and senate.gov list.
+        sen("B000944", "Sherrod Brown", Party.DEMOCRAT, "OH", "(202) 224-3121", "brown").copy(
+            contactUrl = "https://www.senate.gov/senators/senators-contact.htm",
+            officialUrl = "https://www.senate.gov/senators/senators-contact.htm"
+        ),
         // OK
         sen("L000575", "James Lankford", Party.REPUBLICAN, "OK", "(202) 224-5754", "lankford"),
-        sen("M001190", "Markwayne Mullin", Party.REPUBLICAN, "OK", "(202) 224-4721", "mullin"),
+        sen("H001082", "Kevin Hern", Party.REPUBLICAN, "OK", "(202) 224-4721", "hern"),
         // OR
         sen("W000779", "Ron Wyden", Party.DEMOCRAT, "OR", "(202) 224-5244", "wyden"),
         sen("M001176", "Jeff Merkley", Party.DEMOCRAT, "OR", "(202) 224-3753", "merkley"),
@@ -169,7 +173,7 @@ object FallbackLegislatorsDataset {
         sen("R000122", "Jack Reed", Party.DEMOCRAT, "RI", "(202) 224-4642", "reed"),
         sen("W000802", "Sheldon Whitehouse", Party.DEMOCRAT, "RI", "(202) 224-2921", "whitehouse"),
         // SC
-        sen("G000359", "Lindsey Graham", Party.REPUBLICAN, "SC", "(202) 224-5972", "lgraham"),
+        sen("G000608", "Darline Graham", Party.REPUBLICAN, "SC", "(202) 224-5972", "dgraham"),
         sen("S001184", "Tim Scott", Party.REPUBLICAN, "SC", "(202) 224-6121", "scott"),
         // SD
         sen("T000250", "John Thune", Party.REPUBLICAN, "SD", "(202) 224-2321", "thune"),

@@ -118,13 +118,17 @@ class ExampleUnitTest {
     }
 
     @Test
-    fun `most recent widely covered bills come first with zero party labels in blind text`() {
+    fun `bills are newest first with zero party labels in blind text`() {
         val bills = FallbackBillsDataset.bills
-        assertEquals("hr_7521", bills[0].id)
-        assertEquals("s_2073_kosa", bills[1].id)
-        assertEquals("s_4361_border", bills[2].id)
-        assertEquals("hr_3935_faa", bills[3].id)
-        assertEquals("hr_7888", bills[4].id)
+        // web/test checks the same list against web/scripts/selected-bills.json, the script's own picks.
+        assertEquals(
+            listOf("s_1353_119", "s_4668_119", "hr_11270_119", "hr_1520_119", "hr_2347_119"),
+            bills.take(5).map { it.id }
+        )
+
+        val dateFormat = java.time.format.DateTimeFormatter.ofPattern("MMM d, yyyy", java.util.Locale.US)
+        val dates = bills.map { java.time.LocalDate.parse(it.voteDate, dateFormat) }
+        assertEquals(dates.sortedDescending(), dates)
 
         val forbiddenTokens = listOf("democrat", "republican", "gop", "liberal", "conservative", "far-left", "far-right")
         bills.forEach { bill ->
@@ -140,22 +144,25 @@ class ExampleUnitTest {
 
     @Test
     fun `challenge code codec encodes bill IDs only and round-trips codes and deep links`() {
-        val sampleBills = listOf("hr_7521", "s_2073_kosa", "s_4361_border", "hr_3935_faa", "hr_7888")
+        val sampleBills = listOf("s_1353_119", "s_4668_119", "hr_11270_119", "hr_1520_119", "hr_2347_119")
         val code = com.example.util.ChallengeCodeCodec.encodeCode(sampleBills)
-        assertEquals("RR-ABCDE", code)
+        assertEquals("RR-MNOPQ", code)
 
         val deepLink = com.example.util.ChallengeCodeCodec.buildDeepLink(sampleBills)
-        assertEquals("repreceipts://challenge?bills=ABCDE", deepLink)
+        assertEquals("repreceipts://challenge?bills=MNOPQ", deepLink)
 
         assertEquals(sampleBills, com.example.util.ChallengeCodeCodec.decodeBillIds(code))
         assertEquals(sampleBills, com.example.util.ChallengeCodeCodec.decodeBillIds(deepLink))
 
         val shareText = com.example.util.ChallengeCodeCodec.buildChallengeShareText(sampleBills)
         assertEquals(sampleBills, com.example.util.ChallengeCodeCodec.decodeBillIds(shareText))
-        assertTrue(shareText.contains("RR-ABCDE"))
+        assertTrue(shareText.contains("RR-MNOPQ"))
         assertTrue(shareText.contains("Vote blind. Check the receipts."))
         org.junit.Assert.assertFalse(shareText.contains("YEA", ignoreCase = false))
         org.junit.Assert.assertFalse(shareText.contains("NAY", ignoreCase = false))
+
+        // Codes shared for the retired first 12 bills must not open different bills
+        assertTrue(com.example.util.ChallengeCodeCodec.decodeBillIds("RR-ABCDEFGHIJKL").isEmpty())
     }
 
     @Test
@@ -265,78 +272,46 @@ class ExampleUnitTest {
         val pingree = FallbackLegislatorsDataset.houseRepresentatives.first { it.bioguideId == "P000597" }
         val golden = FallbackLegislatorsDataset.houseRepresentatives.first { it.bioguideId == "G000592" }
 
-        // H.R. 7521 / H.R. 815 (both chambers voted)
-        val hr7521 = billsById.getValue("hr_7521")
-        assertEquals(com.example.data.model.RepVotePosition.YEA, hr7521.resolveVoteFor(collins))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, hr7521.resolveVoteFor(king))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, hr7521.resolveVoteFor(pingree))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, hr7521.resolveVoteFor(golden))
+        // S. 2 (Collins YEA; King, Pingree and Golden NAY)
+        val s2 = billsById.getValue("s_2_119")
+        assertEquals(com.example.data.model.RepVotePosition.YEA, s2.resolveVoteFor(collins))
+        assertEquals(com.example.data.model.RepVotePosition.NAY, s2.resolveVoteFor(king))
+        assertEquals(com.example.data.model.RepVotePosition.NAY, s2.resolveVoteFor(pingree))
+        assertEquals(com.example.data.model.RepVotePosition.NAY, s2.resolveVoteFor(golden))
 
-        // S. 2073 KOSA (Senate-only roll call -> House reps MUST be NO_RECORDED_VOTE)
-        val kosa = billsById.getValue("s_2073_kosa")
-        assertEquals(com.example.data.model.RepVotePosition.YEA, kosa.resolveVoteFor(collins))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, kosa.resolveVoteFor(king))
-        assertEquals(com.example.data.model.RepVotePosition.NO_RECORDED_VOTE, kosa.resolveVoteFor(pingree))
-        assertEquals(com.example.data.model.RepVotePosition.NO_RECORDED_VOTE, kosa.resolveVoteFor(golden))
+        // H.R. 7148 (Collins, King and Golden YEA; Pingree NAY)
+        val hr7148 = billsById.getValue("hr_7148_119")
+        assertEquals(com.example.data.model.RepVotePosition.YEA, hr7148.resolveVoteFor(collins))
+        assertEquals(com.example.data.model.RepVotePosition.YEA, hr7148.resolveVoteFor(king))
+        assertEquals(com.example.data.model.RepVotePosition.NAY, hr7148.resolveVoteFor(pingree))
+        assertEquals(com.example.data.model.RepVotePosition.YEA, hr7148.resolveVoteFor(golden))
 
-        // S. 4361 Border Act (Senate-only -> Collins NAY, King YEA, House NO_RECORDED_VOTE)
-        val border = billsById.getValue("s_4361_border")
-        assertEquals(com.example.data.model.RepVotePosition.NAY, border.resolveVoteFor(collins))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, border.resolveVoteFor(king))
-        assertEquals(com.example.data.model.RepVotePosition.NO_RECORDED_VOTE, border.resolveVoteFor(pingree))
-        assertEquals(com.example.data.model.RepVotePosition.NO_RECORDED_VOTE, border.resolveVoteFor(golden))
-
-        // H.R. 7888 FISA Section 702 (both chambers: Pingree NAY, Golden/Collins/King YEA)
-        val fisa = billsById.getValue("hr_7888")
-        assertEquals(com.example.data.model.RepVotePosition.YEA, fisa.resolveVoteFor(collins))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, fisa.resolveVoteFor(king))
-        assertEquals(com.example.data.model.RepVotePosition.NAY, fisa.resolveVoteFor(pingree))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, fisa.resolveVoteFor(golden))
-
-        // H.R. 9495 (House-only -> Senators MUST be NO_RECORDED_VOTE; Pingree NAY, Golden YEA)
-        val hr9495 = billsById.getValue("hr_9495")
-        assertEquals(com.example.data.model.RepVotePosition.NO_RECORDED_VOTE, hr9495.resolveVoteFor(collins))
-        assertEquals(com.example.data.model.RepVotePosition.NO_RECORDED_VOTE, hr9495.resolveVoteFor(king))
-        assertEquals(com.example.data.model.RepVotePosition.NAY, hr9495.resolveVoteFor(pingree))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, hr9495.resolveVoteFor(golden))
-
-        // H.R. 7024 Tax Relief (House: Pingree YEA, Golden NAY; Senate: Collins NAY, King YEA)
-        val hr7024 = billsById.getValue("hr_7024")
-        assertEquals(com.example.data.model.RepVotePosition.NAY, hr7024.resolveVoteFor(collins))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, hr7024.resolveVoteFor(king))
-        assertEquals(com.example.data.model.RepVotePosition.YEA, hr7024.resolveVoteFor(pingree))
-        assertEquals(com.example.data.model.RepVotePosition.NAY, hr7024.resolveVoteFor(golden))
+        // H.R. 6644 (Golden did not vote -> MUST be NO_RECORDED_VOTE, never a guess)
+        val hr6644 = billsById.getValue("hr_6644_119")
+        assertEquals(com.example.data.model.RepVotePosition.YEA, hr6644.resolveVoteFor(pingree))
+        assertEquals(com.example.data.model.RepVotePosition.NO_RECORDED_VOTE, hr6644.resolveVoteFor(golden))
 
         // AlignmentCalculator must exclude NO_RECORDED_VOTE bills from match score
-        val threeBills = listOf(hr7521, kosa, border)
+        val threeBills = listOf(s2, hr7148, hr6644)
         val userVotes = mapOf(
-            hr7521.id to UserVote(hr7521.id, VoteChoice.YEA),
-            kosa.id to UserVote(kosa.id, VoteChoice.NAY),
-            border.id to UserVote(border.id, VoteChoice.NAY)
+            s2.id to UserVote(s2.id, VoteChoice.NAY),
+            hr7148.id to UserVote(hr7148.id, VoteChoice.YEA),
+            hr6644.id to UserVote(hr6644.id, VoteChoice.NAY)
         )
-        val pingreeResult = AlignmentCalculator.calculateForRep(pingree, threeBills, userVotes)
-        assertEquals(100, pingreeResult.alignmentPercent) // Only hr_7521 counted (1/1 match)
-        assertEquals(1, pingreeResult.matchedCount)
-        assertEquals(0, pingreeResult.mismatchedCount)
-        assertEquals(1, pingreeResult.weightedTotalPoints)
-        org.junit.Assert.assertNull(pingreeResult.biggestMismatch)
+        val goldenResult = AlignmentCalculator.calculateForRep(golden, threeBills, userVotes)
+        assertEquals(100, goldenResult.alignmentPercent) // Only S. 2 and H.R. 7148 counted (2/2 match)
+        assertEquals(2, goldenResult.matchedCount)
+        assertEquals(0, goldenResult.mismatchedCount)
+        assertEquals(2, goldenResult.weightedTotalPoints)
+        org.junit.Assert.assertNull(goldenResult.biggestMismatch)
 
-        // Newly elected 119th Congress freshman has NO_RECORDED_VOTE on 118th bills -> null score
-        val freshman = com.example.data.model.Representative(
-            bioguideId = "S001232",
-            fullName = "Tim Sheehy",
-            chamber = com.example.data.model.Chamber.SENATE,
-            party = com.example.data.model.Party.REPUBLICAN,
-            stateCode = "MT",
-            phone = "(202) 224-2644",
-            contactUrl = "https://www.sheehy.senate.gov",
-            officialUrl = "https://www.sheehy.senate.gov"
-        )
-        val freshmanResult = AlignmentCalculator.calculateForRep(freshman, threeBills, userVotes)
-        org.junit.Assert.assertNull(freshmanResult.alignmentPercent)
-        assertEquals(0, freshmanResult.matchedCount)
-        assertEquals(0, freshmanResult.mismatchedCount)
-        assertEquals(0, freshmanResult.weightedTotalPoints)
+        // A newly sworn-in member has NO_RECORDED_VOTE on every earlier bill -> null score
+        val newMember = golden.copy(bioguideId = "Z999999", fullName = "New Member")
+        val newMemberResult = AlignmentCalculator.calculateForRep(newMember, threeBills, userVotes)
+        org.junit.Assert.assertNull(newMemberResult.alignmentPercent)
+        assertEquals(0, newMemberResult.matchedCount)
+        assertEquals(0, newMemberResult.mismatchedCount)
+        assertEquals(0, newMemberResult.weightedTotalPoints)
     }
 }
 
